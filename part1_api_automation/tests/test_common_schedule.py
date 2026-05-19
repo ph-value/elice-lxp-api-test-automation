@@ -129,6 +129,7 @@ class TestCommonGetScheduleNegative:
             for schedule in schedule_by_date.get("schedules", []):
                 print(schedule.get("summary"))
  
+ 
 
 # [공통] 날짜별 일정 조회 - GET /schedule/by_date
 class TestCommonGetScheduleByDatePositive:
