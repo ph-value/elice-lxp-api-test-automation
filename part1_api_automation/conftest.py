@@ -36,20 +36,37 @@ def classroom_api_base_url():
 
 
 @pytest.fixture(scope="session")
+def rest_api_base_url():
+    return _get_required_env("BASE_URL_REST")
+
+
+@pytest.fixture(scope="session")
+def course_api_base_url():
+    return _get_required_env("BASE_URL_COURSE")
+
+
+@pytest.fixture(scope="session")
+def dashboard_api_base_url():
+    return _get_required_env("BASE_URL_DASHBOARD")
+
+
+@pytest.fixture(scope="session")
 def classroom_id():
     return _get_required_env("CLASSROOM_ID")
 
-
-@pytest.fixture(scope="session")
-def student_token():
-    # 역할별 토큰이 없으면 초기 세팅용 공통 토큰을 사용합니다.
-    return _get_required_env("STUDENT_TOKEN", "AUTHORIZATION")
+@pytest.fixture(scope="session") # 교육자 classroom_id 추가
+def educator_classroom_id():
+    return _get_required_env("EDUCATOR_CLASSROOM_ID")
 
 
 @pytest.fixture(scope="session")
-def educator_token():
-    # 역할별 토큰이 없으면 초기 세팅용 공통 토큰을 사용합니다.
-    return _get_required_env("EDUCATOR_TOKEN", "AUTHORIZATION")
+def login_email():
+    return _get_required_env("LOGIN_EMAIL", "STUDENT_EMAIL", "EMAIL")
+
+
+@pytest.fixture(scope="session")
+def login_password():
+    return _get_required_env("LOGIN_PASSWORD", "STUDENT_PASSWORD", "PASSWORD")
 
 
 @pytest.fixture(scope="session")
@@ -62,21 +79,69 @@ def api_timeout():
     return ApiClient._get_timeout_from_env("API_TIMEOUT", default=15.0)
 
 
+# 로그인 API를 호출하여 세션키를 얻는 fixture입니다. 이 세션키는 이후 API 클라이언트에서 인증 헤더로 사용됩니다.
 @pytest.fixture(scope="session")
-def student_client(classroom_api_base_url, student_token, org_name_short, api_timeout):
+def auth_sessionkey(rest_api_base_url, login_email, login_password, org_name_short, api_timeout):
+    auth_client = ApiClient(
+        base_url=rest_api_base_url,
+        org_name_short=org_name_short,
+        timeout=api_timeout,
+    )
+    response = auth_client.post(
+        "/global/auth/login/",
+        data={
+            "email": login_email,
+            "password": login_password,
+        },
+        headers={
+            "Content-Type": "application/x-www-form-urlencoded",
+        },
+    )
+    response_json = response.json()
+    sessionkey = response_json.get("sessionkey")
+
+    if response.status_code != 200 or not sessionkey:
+        raise ValueError(f"로그인 실패: status_code={response.status_code}, response={response_json}")
+
+    return f"Bearer {sessionkey}"
+
+
+# API 클라이언트 인스턴스를 생성하는 fixture들입니다. Base URL과 인증 정보를 전달하여 ApiClient 객체를 반환합니다
+@pytest.fixture(scope="session")
+def rest_client(rest_api_base_url, auth_sessionkey, org_name_short, api_timeout):
     return ApiClient(
-        base_url=classroom_api_base_url,
-        authorization=student_token,
+        base_url=rest_api_base_url,
+        authorization=auth_sessionkey,
         org_name_short=org_name_short,
         timeout=api_timeout,
     )
 
 
 @pytest.fixture(scope="session")
-def educator_client(classroom_api_base_url, educator_token, org_name_short, api_timeout):
+def course_client(course_api_base_url, auth_sessionkey, org_name_short, api_timeout):
+    return ApiClient(
+        base_url=course_api_base_url,
+        authorization=auth_sessionkey,
+        org_name_short=org_name_short,
+        timeout=api_timeout,
+    )
+
+
+@pytest.fixture(scope="session")
+def classroom_client(classroom_api_base_url, auth_sessionkey, org_name_short, api_timeout):
     return ApiClient(
         base_url=classroom_api_base_url,
-        authorization=educator_token,
+        authorization=auth_sessionkey,
+        org_name_short=org_name_short,
+        timeout=api_timeout,
+    )
+
+
+@pytest.fixture(scope="session")
+def dashboard_client(dashboard_api_base_url, auth_sessionkey, org_name_short, api_timeout):
+    return ApiClient(
+        base_url=dashboard_api_base_url,
+        authorization=auth_sessionkey,
         org_name_short=org_name_short,
         timeout=api_timeout,
     )
