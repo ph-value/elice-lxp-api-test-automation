@@ -2,7 +2,7 @@ from part1_api_automation.constants import *
 
 
 # 클래스 홈-대시보드-수업 일정-일주일
-def test_get_class_home_dashboard_schedule_by_date(student_client, classroom_id):
+def test_get_class_home_dashboard_schedule_summary(student_client, classroom_id):
     """
     [Positive] 학습자 권한으로 클래스 홈 대시보드의 수업 일정-일주일 API를 호출한다.
     필수 파라미터 classroom_id를 전달했을 때 200 OK와 수업 일정 데이터가 반환되는지 검증한다.
