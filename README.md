@@ -1,93 +1,126 @@
 # elice-lxp-api-test-automation
 
+Elice LXP API 테스트 자동화와 부하 테스트 결과 분석 자료를 관리하는 저장소입니다.
 
+## 개요
 
-## Getting started
+이 저장소는 두 영역으로 구성되어 있습니다.
 
-To make it easy for you to get started with GitLab, here's a list of recommended next steps.
+- `part1_api_automation`: Python, pytest, requests 기반 API 자동화 테스트
+- `part2_load_analysis`: JMeter 실행 결과와 팀별 부하 테스트 결과 데이터
 
-Already a pro? Just edit this README.md and make it your own. Want to make it easy? [Use the template at the bottom](#editing-this-readme)!
+API 자동화 테스트는 클래스 홈 대시보드의 수업 일정 조회 API를 대상으로 하며, 인증 토큰과 조직 정보를 환경변수로 주입해 실행합니다.
 
-## Add your files
+## 사용 기술
 
-- [ ] [Create](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#create-a-file) or [upload](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#upload-a-file) files
-- [ ] [Add files using the command line](https://docs.gitlab.com/topics/git/add_files/#add-files-to-a-git-repository) or push an existing Git repository with the following command:
+- Python
+- pytest
+- requests
+- python-dotenv
+- pytest-html
 
+## 주요 파일
+
+```text
+part1_api_automation/
+  conftest.py
+  pytest.ini
+  requirements.txt
+  tests/
+    test_student_class_home.py
+  utils/
+    api_client.py
+
+part2_load_analysis/
+  data/
+    team2_results/
+    team3_results/
+  analysis/
+  jmeter_draft/
+  reports/
 ```
-cd existing_repo
-git remote add origin https://kdt-gitlab.elice.io/qa_track/class_04/qa-project2/team_2/elice-lxp-api-test-automation.git
-git branch -M main
-git push -uf origin main
+
+## API 자동화 테스트
+
+`part1_api_automation/tests/test_student_class_home.py`에는 학생 권한으로 클래스 홈 대시보드의 오늘 수업 일정 API를 호출하는 테스트가 포함되어 있습니다.
+
+테스트는 다음 내용을 확인합니다.
+
+- `/schedule/by_date` API 응답 상태 코드가 `200`인지 확인
+- 응답 `Content-Type`이 JSON 형식인지 확인
+- 응답 본문에서 수업 일정 요약 정보를 출력
+
+API 호출은 `part1_api_automation/utils/api_client.py`의 `ApiClient`를 통해 수행합니다. 기본 헤더에는 `Authorization`, `x-elice-org-name-short`, `User-Agent` 등이 포함됩니다.
+
+## 환경변수
+
+테스트 실행 전 `part1_api_automation/.env` 파일을 만들고 필요한 값을 설정합니다.
+
+```env
+BASE_URL_CLASSROOM=https://example.com
+CLASSROOM_ID=12345
+ELICE_ORG_NAME_SHORT=example-org
+STUDENT_TOKEN=Bearer student-token
+EDUCATOR_TOKEN=Bearer educator-token
+API_TIMEOUT=15
 ```
 
-## Integrate with your tools
+`STUDENT_TOKEN` 또는 `EDUCATOR_TOKEN`이 없으면 `AUTHORIZATION` 값을 공통 토큰으로 사용할 수 있습니다.
 
-- [ ] [Set up project integrations](https://kdt-gitlab.elice.io/qa_track/class_04/qa-project2/team_2/elice-lxp-api-test-automation/-/settings/integrations)
+```env
+AUTHORIZATION=Bearer token
+```
 
-## Collaborate with your team
+민감 정보가 포함된 `.env` 파일은 Git 추적 대상에서 제외됩니다.
 
-- [ ] [Invite team members and collaborators](https://docs.gitlab.com/ee/user/project/members/)
-- [ ] [Create a new merge request](https://docs.gitlab.com/ee/user/project/merge_requests/creating_merge_requests.html)
-- [ ] [Automatically close issues from merge requests](https://docs.gitlab.com/ee/user/project/issues/managing_issues.html#closing-issues-automatically)
-- [ ] [Enable merge request approvals](https://docs.gitlab.com/ee/user/project/merge_requests/approvals/)
-- [ ] [Set auto-merge](https://docs.gitlab.com/user/project/merge_requests/auto_merge/)
+## 설치
 
-## Test and Deploy
+Windows PowerShell 기준:
 
-Use the built-in continuous integration in GitLab.
+```powershell
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+pip install -r part1_api_automation\requirements.txt
+```
 
-- [ ] [Get started with GitLab CI/CD](https://docs.gitlab.com/ee/ci/quick_start/)
-- [ ] [Analyze your code for known vulnerabilities with Static Application Security Testing (SAST)](https://docs.gitlab.com/ee/user/application_security/sast/)
-- [ ] [Deploy to Kubernetes, Amazon EC2, or Amazon ECS using Auto Deploy](https://docs.gitlab.com/ee/topics/autodevops/requirements.html)
-- [ ] [Use pull-based deployments for improved Kubernetes management](https://docs.gitlab.com/ee/user/clusters/agent/)
-- [ ] [Set up protected environments](https://docs.gitlab.com/ee/ci/environments/protected_environments.html)
+macOS 또는 Linux 기준:
 
-***
+```bash
+python -m venv .venv
+source .venv/bin/activate
+pip install -r part1_api_automation/requirements.txt
+```
 
-# Editing this README
+## 실행
 
-When you're ready to make this README your own, just edit this file and use the handy template below (or feel free to structure it however you want - this is just a starting point!). Thanks to [makeareadme.com](https://www.makeareadme.com/) for this template.
+`part1_api_automation` 디렉터리에서 pytest를 실행합니다.
 
-## Suggestions for a good README
+```powershell
+cd part1_api_automation
+pytest
+```
 
-Every project is different, so consider which of these sections apply to yours. The sections used in the template are suggestions for most open source projects. Also keep in mind that while a README can be too long and detailed, too long is better than too short. If you think your README is too long, consider utilizing another form of documentation rather than cutting out information.
+HTML 리포트가 필요하면 다음 명령을 사용합니다.
 
-## Name
-Choose a self-explaining name for your project.
+```powershell
+pytest tests/ --html=reports/report.html
+```
 
-## Description
-Let people know what your project can do specifically. Provide context and add a link to any reference visitors might be unfamiliar with. A list of Features or a Background subsection can also be added here. If there are alternatives to your project, this is a good place to list differentiating factors.
+`pytest.ini` 설정에 따라 테스트 파일은 `tests` 디렉터리의 `test_*.py` 패턴을 기준으로 수집됩니다.
 
-## Badges
-On some READMEs, you may see small images that convey metadata, such as whether or not all the tests are passing for the project. You can use Shields to add some to your README. Many services also have instructions for adding a badge.
+## 부하 테스트 결과 자료
 
-## Visuals
-Depending on what you are making, it can be a good idea to include screenshots or even a video (you'll frequently see GIFs rather than actual videos). Tools like ttygif can help, but check out Asciinema for a more sophisticated method.
+`part2_load_analysis/data`에는 팀별 부하 테스트 결과 파일이 보관되어 있습니다.
 
-## Installation
-Within a particular ecosystem, there may be a common way of installing things, such as using Yarn, NuGet, or Homebrew. However, consider the possibility that whoever is reading your README is a novice and would like more guidance. Listing specific steps helps remove ambiguity and gets people to using your project as quickly as possible. If it only runs in a specific context like a particular programming language version or operating system or has dependencies that have to be installed manually, also add a Requirements subsection.
+- `team2_results`: CSV, XML 형식의 테스트 결과와 요약 파일
+- `team3_results`: CSV, XLSX 형식의 테스트 결과와 요약 파일
 
-## Usage
-Use examples liberally, and show the expected output if you can. It's helpful to have inline the smallest example of usage that you can demonstrate, while providing links to more sophisticated examples if they are too long to reasonably include in the README.
+`analysis`, `jmeter_draft`, `reports` 디렉터리는 부하 테스트 분석 자료, JMeter 관련 파일, 리포트 산출물을 구분해 관리하는 위치입니다.
 
-## Support
-Tell people where they can go to for help. It can be any combination of an issue tracker, a chat room, an email address, etc.
+## 주의사항
 
-## Roadmap
-If you have ideas for releases in the future, it is a good idea to list them in the README.
-
-## Contributing
-State if you are open to contributions and what your requirements are for accepting them.
-
-For people who want to make changes to your project, it's helpful to have some documentation on how to get started. Perhaps there is a script that they should run or some environment variables that they need to set. Make these steps explicit. These instructions could also be useful to your future self.
-
-You can also document commands to lint the code or run tests. These steps help to ensure high code quality and reduce the likelihood that the changes inadvertently break something. Having instructions for running tests is especially helpful if it requires external setup, such as starting a Selenium server for testing in a browser.
-
-## Authors and acknowledgment
-Show your appreciation to those who have contributed to the project.
-
-## License
-For open source projects, say how it is licensed.
-
-## Project status
-If you have run out of energy or time for your project, put a note at the top of the README saying that development has slowed down or stopped completely. Someone may choose to fork your project or volunteer to step in as a maintainer or owner, allowing your project to keep going. You can also make an explicit request for maintainers.
+- 운영 환경을 대상으로 테스트할 때는 승인된 계정과 토큰만 사용합니다.
+- 쓰기, 수정, 삭제 요청은 테스트 데이터에 한해 실행합니다.
+- 부하 테스트는 운영 환경에서 임의로 실행하지 않습니다.
+- `.env`, 토큰, 계정 정보 등 민감 정보는 커밋하지 않습니다.
+- 재생성 가능한 테스트 산출물과 캐시는 `.gitignore` 기준에 따라 Git에서 제외합니다.
