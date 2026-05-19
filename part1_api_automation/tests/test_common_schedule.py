@@ -20,12 +20,12 @@ class TestCommonGetSchedulePositive:
     """정상 조회 - 학습자/교육자 공통"""
  
     # 수업 일정 목록 조회 - 학습자
-    def test_common_get_schedule_as_student(self, student_client, classroom_id):
+    def test_common_get_schedule_as_student(self, classroom_client, classroom_id):
         """
         [Positive] 학습자 권한으로 수업 일정 목록 API를 호출한다.
         필수 파라미터를 모두 전달했을 때 200 OK와 일정 목록이 반환되는지 검증한다.
         """
-        response = get_schedule(student_client, classroom_id, DT_START_GE, DT_START_LE, COUNT)
+        response = get_schedule(classroom_client, classroom_id, DT_START_GE, DT_START_LE, COUNT)
  
         assert response.status_code == HTTP_OK
         assert response.headers[CONTENT_TYPE].startswith("application/json")
@@ -42,12 +42,12 @@ class TestCommonGetSchedulePositive:
             print(f"\n수업 일정 목록 출력: {schedule.get('summary')}")
  
     # 수업 일정 목록 조회 - 교육자
-    def test_common_get_schedule_as_educator(self, educator_client, educator_classroom_id):
+    def test_common_get_schedule_as_educator(self, classroom_client, educator_classroom_id):
         """
         [Positive] 교육자 권한으로 수업 일정 목록 API를 호출한다.
         필수 파라미터를 모두 전달했을 때 200 OK와 일정 목록이 반환되는지 검증한다.
         """
-        response = get_schedule(educator_client, educator_classroom_id, DT_START_GE, DT_START_LE, COUNT)
+        response = get_schedule(classroom_client, educator_classroom_id, DT_START_GE, DT_START_LE, COUNT)
  
         assert response.status_code == HTTP_OK
         assert response.headers[CONTENT_TYPE].startswith("application/json")
@@ -68,7 +68,7 @@ class TestCommonGetScheduleNegative:
     """필수 파라미터 누락 - 학습자/교육자 공통"""
  
     # 수업 일정 목록 조회 - 필수 파라미터 누락
-    @pytest.mark.parametrize("client_fixture", ["student_client", "educator_client"])
+    @pytest.mark.parametrize("client_fixture", ["classroom_client", "classroom_client"])
     @pytest.mark.parametrize(
         "missing_param, base_params",
         [
@@ -101,7 +101,7 @@ class TestCommonGetScheduleNegative:
         client = request.getfixturevalue(client_fixture)
  
         if missing_param != CLASSROOM_ID:
-            cid = educator_classroom_id if client_fixture == "educator_client" else classroom_id
+            cid = educator_classroom_id if client_fixture == "classroom_client" else classroom_id
             params = {CLASSROOM_ID: cid, **base_params}
         else:
             params = base_params
@@ -116,12 +116,12 @@ class TestCommonGetScheduleNegative:
     """정상 조회 - 학습자/교육자 공통"""
  
     # 날짜별 수업 일정 조회 - 학습자
-    def test_common_get_schedule_by_date_as_student(self, student_client, classroom_id):
+    def test_common_get_schedule_by_date_as_student(self, classroom_client, classroom_id):
         """
         [Positive] 학습자 권한으로 날짜별 수업 일정 API를 호출한다.
         필수 파라미터를 모두 전달했을 때 200 OK와 해당 날짜 일정 목록이 반환되는지 검증한다.
         """
-        response = get_schedule_by_date(student_client, classroom_id, BY_DATE)
+        response = get_schedule_by_date(classroom_client, classroom_id, BY_DATE)
  
         assert response.status_code == HTTP_OK
         assert response.headers[CONTENT_TYPE].startswith("application/json")

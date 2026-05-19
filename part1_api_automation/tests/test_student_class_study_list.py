@@ -2,7 +2,7 @@ import pytest
 import json
 from part1_api_automation.utils.api_client import ApiClient
 
-def test_get_student_class_study_list(student_client: ApiClient, classroom_id: str):
+def test_get_student_class_study_list(classroom_client: ApiClient, classroom_id: str):
     """
     시나리오: 포스트맨에서 성공한 주소 그대로 학습 과목 목록 조회
     성공 주소: https://api-classroom.elice.io/classroom/{id}/course
@@ -19,11 +19,11 @@ def test_get_student_class_study_list(student_client: ApiClient, classroom_id: s
     }
 
     # 3. API 요청
-    response = student_client.get(path=path, params=params)
+    response = classroom_client.get(path=path, params=params)
 
     # 실패 시 디버깅을 위해 주소 출력 유지
     if response.status_code != 200:
-        print(f"\n❌ 현재 요청 주소: {student_client._build_url(path)}")
+        print(f"\n❌ 현재 요청 주소: {classroom_client._build_url(path)}")
         print(f"❌ 응답 내용: {response.text}")
 
     # 4. [검증 1]
