@@ -4,22 +4,29 @@ from part1_api_automation.constants import *
 from part1_api_automation.utils.api_client import ApiClient
 
 
+ACCOUNT_API_BASE_URL = "https://api-account.elice.io"
+ACCOUNT_ME_PATH = "/account/me"
+DASHBOARD_COURSE_SORT_BY = "stats_updated_desc"
+DASHBOARD_COURSE_OFFSET = 0
+DASHBOARD_COURSE_COUNT = 3
+
+
 @pytest.fixture(scope="session")
 def student_id(auth_sessionkey: str, org_name_short: str, api_timeout: float):
     """
     account/me API에서 현재 로그인한 학습자 id를 조회한다.
     """
     account_client = ApiClient(
-        base_url="https://api-account.elice.io",
+        base_url=ACCOUNT_API_BASE_URL,
         authorization=auth_sessionkey,
         org_name_short=org_name_short,
         timeout=api_timeout,
     )
 
-    response = account_client.get("/account/me")
+    response = account_client.get(ACCOUNT_ME_PATH)
 
     if response.status_code != HTTP_OK:
-        print(f"\n요청 주소: {account_client._build_url('/account/me')}")
+        print(f"\n요청 주소: {account_client._build_url(ACCOUNT_ME_PATH)}")
         print(f"응답 내용: {response.text}")
 
     assert response.status_code == HTTP_OK
@@ -87,9 +94,9 @@ class TestStudentClassHomeCourse:
         path = self._path(student_id)
         params = {
             CLASSROOM_ID: classroom_id,
-            "sort_by": "stats_updated_desc",
-            OFFSET: 0,
-            COUNT: 3,
+            "sort_by": DASHBOARD_COURSE_SORT_BY,
+            OFFSET: DASHBOARD_COURSE_OFFSET,
+            COUNT: DASHBOARD_COURSE_COUNT,
         }
 
         response = dashboard_client.get(path, params=params)
