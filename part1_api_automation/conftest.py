@@ -39,6 +39,10 @@ def classroom_api_base_url():
 def classroom_id():
     return _get_required_env("CLASSROOM_ID")
 
+@pytest.fixture(scope="session") # 교육자 classroom_id 추가
+def educator_classroom_id():
+    return _get_required_env("EDUCATOR_CLASSROOM_ID")
+
 
 @pytest.fixture(scope="session")
 def student_token():
