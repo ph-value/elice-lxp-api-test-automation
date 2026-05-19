@@ -110,27 +110,6 @@ class TestCommonGetScheduleNegative:
         assert response.status_code == 422
  
 
-    """정상 조회 - 학습자/교육자 공통"""
- 
-    # 날짜별 수업 일정 조회 - 학습자
-    def test_common_get_schedule_by_date_as_student(self, classroom_client, classroom_id):
-        """
-        [Positive] 학습자 권한으로 날짜별 수업 일정 API를 호출한다.
-        필수 파라미터를 모두 전달했을 때 200 OK와 해당 날짜 일정 목록이 반환되는지 검증한다.
-        """
-        response = get_schedule_by_date(classroom_client, classroom_id, BY_DATE)
- 
-        assert response.status_code == HTTP_OK
-        assert response.headers[CONTENT_TYPE].startswith("application/json")
- 
-        # DEBUG : 날짜별 일정 출력
-        for schedule_by_date in response.json():
-            print("\n날짜별 일정 출력:")
-            for schedule in schedule_by_date.get("schedules", []):
-                print(schedule.get("summary"))
- 
- 
-
 # [공통] 날짜별 일정 조회 - GET /schedule/by_date
 class TestCommonGetScheduleByDatePositive:
     """정상 조회 - 학습자/교육자 공통"""
