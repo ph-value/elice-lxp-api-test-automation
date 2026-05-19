@@ -60,12 +60,12 @@ def educator_classroom_id():
 
 
 @pytest.fixture(scope="session")
-def student_email():
+def login_email():
     return _get_required_env("LOGIN_EMAIL", "STUDENT_EMAIL", "EMAIL")
 
 
 @pytest.fixture(scope="session")
-def student_password():
+def login_password():
     return _get_required_env("LOGIN_PASSWORD", "STUDENT_PASSWORD", "PASSWORD")
 
 
@@ -81,7 +81,7 @@ def api_timeout():
 
 # 로그인 API를 호출하여 세션키를 얻는 fixture입니다. 이 세션키는 이후 API 클라이언트에서 인증 헤더로 사용됩니다.
 @pytest.fixture(scope="session")
-def auth_sessionkey(rest_api_base_url, student_email, student_password, org_name_short, api_timeout):
+def auth_sessionkey(rest_api_base_url, login_email, login_password, org_name_short, api_timeout):
     auth_client = ApiClient(
         base_url=rest_api_base_url,
         org_name_short=org_name_short,
@@ -90,8 +90,8 @@ def auth_sessionkey(rest_api_base_url, student_email, student_password, org_name
     response = auth_client.post(
         "/global/auth/login/",
         data={
-            "email": student_email,
-            "password": student_password,
+            "email": login_email,
+            "password": login_password,
         },
         headers={
             "Content-Type": "application/x-www-form-urlencoded",
