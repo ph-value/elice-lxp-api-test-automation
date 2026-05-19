@@ -1,16 +1,15 @@
 import os
 from typing import Any
 from urllib.parse import urlparse
-
 import requests
-
+from part1_api_automation.constants import QATRACK
 
 class ApiClient:
     def __init__(
         self,
         base_url: str,
         authorization: str | None = None,
-        org_name_short: str = "qatrack",
+        org_name_short: str = QATRACK,
         timeout: float = 10.0,
     ) -> None:
         if not base_url:
