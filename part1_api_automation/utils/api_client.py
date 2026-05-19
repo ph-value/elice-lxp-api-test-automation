@@ -28,36 +28,6 @@ class ApiClient:
             )
         )
 
-    @classmethod
-    def from_env(
-        cls,
-        base_url_env: str,
-        authorization_env: str = "AUTHORIZATION",
-        org_name_short_env: str = "ELICE_ORG_NAME_SHORT",
-        timeout_env: str = "API_TIMEOUT",
-        timeout: float = 10.0,
-    ) -> "ApiClient":
-        base_url = os.getenv(base_url_env)
-        if not base_url:
-            raise ValueError(f"{base_url_env} 환경변수를 설정해주세요.")
-
-        authorization = os.getenv(authorization_env)
-        if not authorization:
-            raise ValueError(f"{authorization_env} 환경변수를 설정해주세요.")
-
-        org_name_short = os.getenv(org_name_short_env)
-        if not org_name_short:
-            raise ValueError(f"{org_name_short_env} 환경변수를 설정해주세요.")
-
-        timeout = cls._get_timeout_from_env(timeout_env, default=timeout)
-
-        return cls(
-            base_url=base_url,
-            authorization=authorization,
-            org_name_short=org_name_short,
-            timeout=timeout,
-        )
-
     def get(
         self,
         path: str,
@@ -66,11 +36,22 @@ class ApiClient:
     ) -> requests.Response:
         return self.request("GET", path, params=params, headers=headers)
 
+    def post(
+        self,
+        path: str,
+        params: dict[str, Any] | None = None,
+        data: dict[str, Any] | None = None,
+        json: Any | None = None,
+        headers: dict[str, str] | None = None,
+    ) -> requests.Response:
+        return self.request("POST", path, params=params, data=data, json=json, headers=headers)
+
     def request(
         self,
         method: str,
         path: str,
         params: dict[str, Any] | None = None,
+        data: dict[str, Any] | None = None,
         json: Any | None = None,
         headers: dict[str, str] | None = None,
     ) -> requests.Response:
@@ -78,6 +59,7 @@ class ApiClient:
             method=method,
             url=self._build_url(path),
             params=params,
+            data=data,
             json=json,
             headers=headers,
             timeout=self.timeout,
