@@ -3,7 +3,6 @@ import json
 import os
 from part1_api_automation.constants import HTTP_OK
 
-# 팀장님 피드백: 고정 상수를 파일 상단 외부에 대문자로 정의
 DEFAULT_COURSE_ID = "767828"
 EXPECTED_CHAPTERS = [
     "테스팅 개념",
@@ -22,7 +21,7 @@ def test_get_student_course_chapters_list(course_client):
     if not course_id:
         course_id = DEFAULT_COURSE_ID
 
-    # 2. API 요청 파라미터 설정 (원본 규격 그대로 유지)
+    # 2. API 요청 파라미터 설정
     params = {
         "filter_is_opened": "true",
         "filter_depth": 1,
@@ -34,7 +33,7 @@ def test_get_student_course_chapters_list(course_client):
     # 3. API 호출
     response = course_client.get(path="/lecture", params=params)
     
-    # 4. 검증 단계 (팀장님 피드백: 에러 메시지에서 이모티콘 모두 제거)
+    # 4. 검증 단계
     assert response.status_code == HTTP_OK, f"상태코드 에러: {response.status_code}"
     
     chapters = response.json() 
@@ -51,7 +50,6 @@ def test_get_student_course_chapters_list(course_client):
     print("="*50)
 
     for target in EXPECTED_CHAPTERS:
-        # 단원명에 키워드가 포함되어 있는지 확인
         assert any(target in t for t in titles), f"목록에 '{target}' 단원이 없습니다."
         print(f"확인 완료: {target}")
 
