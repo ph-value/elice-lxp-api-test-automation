@@ -2,7 +2,6 @@ import pytest
 import os
 from part1_api_automation.constants import HTTP_OK
 
-# 팀장님 피드백: 과목 ID 및 교육자 과목의 실제 기대 단원명을 상단 상수로 분리
 COURSE_ID = 775908
 EXPECTED_CHAPTERS = [
     "[Test] 알고리즘 테스트 체험용 문항"
@@ -29,7 +28,7 @@ def test_get_educator_course_chapters_list(course_client, educator_classroom_id)
     # 3. 요청 수행
     response = course_client.get(path="/lecture", params=params, headers=custom_headers)
     
-    # 디버깅 로그 (팀장님 피드백: 에러 메시지 및 출력에서 이모티콘 전면 제거)
+    # 디버깅 로그
     print(f"\n호출된 URL: {response.url}")
     if response.status_code != HTTP_OK:
         print(f"응답 본문: {response.text}")
@@ -45,7 +44,7 @@ def test_get_educator_course_chapters_list(course_client, educator_classroom_id)
     # 실제 응답받은 단원명 리스트 추출
     titles = [chapter['title'] for chapter in chapters]
     
-    # 팀장님 피드백: 누락되었던 expected_chapters를 이용한 실제 단원명 포함 여부 검증 추가
+    # expected_chapters를 이용한 실제 단원명 포함 여부 검증 추가
     for target in EXPECTED_CHAPTERS:
         assert any(target in t for t in titles), f"목록에 '{target}' 단원이 없습니다."
         print(f"확인 완료: {target}")
