@@ -63,3 +63,51 @@ class TestClassHomeDashboardScheduleToday:
             for schedule in schedule_by_date.get("schedules", []):
                 print(schedule.get("summary"))
 
+
+# 클래스 홈-대시보드-게시판
+class TestClassHomeDashboardArticle:
+    """클래스 홈 대시보드 게시판 API 검증"""
+
+    DASHBOARD_ARTICLE_SORT_BY = "created_desc"
+    DASHBOARD_ARTICLE_SKIP = 0
+    DASHBOARD_ARTICLE_COUNT = 3
+    DASHBOARD_ARTICLE_KEYS = {
+        "id",
+        "title",
+        "user",
+        "created",
+    }
+
+    def _path(self, classroom_id):
+        return f"/classroom/{classroom_id}/article"
+
+    # 게시판 목록 조회
+    def test_positive(self, classroom_client, classroom_id):
+        """
+        [Positive] 클래스 홈 대시보드의 게시판 API를 호출한다.
+        정렬/페이징 파라미터를 모두 전달했을 때 200 OK와 게시글 목록이 반환되는지 검증한다.
+        """
+        path = self._path(classroom_id)
+        params = {
+            "sort_by": self.DASHBOARD_ARTICLE_SORT_BY,
+            "skip": self.DASHBOARD_ARTICLE_SKIP,
+            COUNT: self.DASHBOARD_ARTICLE_COUNT,
+        }
+
+        response = classroom_client.get(path, params=params)
+
+        if response.status_code != HTTP_OK:
+            print(f"\n요청 주소: {classroom_client._build_url(path)}")
+            print(f"응답 내용: {response.text}")
+
+        assert response.status_code == HTTP_OK
+        assert response.headers[CONTENT_TYPE].startswith("application/json")
+
+        articles = response.json()
+        assert isinstance(articles, list), "응답 데이터가 리스트 형식이 아닙니다."
+        assert len(articles) <= self.DASHBOARD_ARTICLE_COUNT, "응답 데이터 개수가 요청 count보다 많습니다."
+
+        for article in articles:
+            assert isinstance(article, dict), "게시글 데이터가 dict 형식이 아닙니다."
+            assert self.DASHBOARD_ARTICLE_KEYS.issubset(article.keys()), "게시글 데이터에 필수 필드가 없습니다."
+
