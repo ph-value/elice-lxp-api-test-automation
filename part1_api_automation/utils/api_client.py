@@ -20,6 +20,7 @@ class ApiClient:
 
         self.base_url = base_url.rstrip("/")
         self.timeout = timeout
+        self.last_exchange: dict[str, Any] | None = None
         self.session = requests.Session()
         self.session.headers.update(
             self._build_default_headers(
@@ -55,7 +56,7 @@ class ApiClient:
         json: Any | None = None,
         headers: dict[str, str] | None = None,
     ) -> requests.Response:
-        return self.session.request(
+        response = self.session.request(
             method=method,
             url=self._build_url(path),
             params=params,
@@ -64,6 +65,37 @@ class ApiClient:
             headers=headers,
             timeout=self.timeout,
         )
+        self.last_exchange = self._build_exchange(response, params=params, data=data, json=json)
+        return response
+
+    def _build_exchange(
+        self,
+        response: requests.Response,
+        params: dict[str, Any] | None,
+        data: dict[str, Any] | None,
+        json: Any | None,
+    ) -> dict[str, Any]:
+        try:
+            response_body: Any = response.json()
+        except ValueError:
+            response_body = response.text
+
+        return {
+            "request": {
+                "method": response.request.method,
+                "url": response.request.url,
+                "headers": dict(response.request.headers),
+                "params": params,
+                "data": data,
+                "json": json,
+            },
+            "response": {
+                "status_code": response.status_code,
+                "elapsed_ms": round(response.elapsed.total_seconds() * 1000, 2),
+                "headers": dict(response.headers),
+                "body": response_body,
+            },
+        }
 
     def _build_default_headers(
         self,
