@@ -17,6 +17,43 @@ if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
 from part1_api_automation.utils.api_client import ApiClient
+from part1_api_automation.utils.pytest_html_report import (
+    add_report_extras,
+    configure_report_metadata,
+    remove_empty_or_hidden_capture_output,
+)
+
+
+hide_capture_output = False
+
+
+# pytest-html 리포트 메타데이터와 출력 옵션을 설정합니다.
+def pytest_configure(config):
+    global hide_capture_output
+    hide_capture_output = getattr(config.option, "showcapture", None) == "no"
+
+    configure_report_metadata(config)
+
+
+# pytest-html 리포트의 captured output 표시 방식을 정리합니다.
+def pytest_html_results_table_html(report, data):
+    remove_empty_or_hidden_capture_output(data, hide_capture_output)
+
+
+# 테스트 설명과 실패 시 API 요청/응답 정보를 HTML 리포트에 첨부합니다.
+@pytest.hookimpl(hookwrapper=True)
+def pytest_runtest_makereport(item, call):
+    outcome = yield
+    report = outcome.get_result()
+
+    if report.when != "call":
+        return
+
+    pytest_html = item.config.pluginmanager.getplugin("html")
+    if pytest_html is None:
+        return
+
+    add_report_extras(item, report, pytest_html)
 
 
 def _get_required_env(*env_names: str) -> str:
