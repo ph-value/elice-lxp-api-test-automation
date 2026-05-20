@@ -14,7 +14,7 @@ EXPECTED_CHAPTERS = [
 ]
 
 def test_get_student_course_chapters_list(course_client):
-    """학습자 권한으로 특정 과목의 단원 목록을 조회하고 검증합니다."""
+    """[Positive] 학습자가 특정 클래스를 선택하여 해당 학습 단원 목록을 조회하는 시나리오"""
     
     # 1. 테스트 데이터 준비 
     course_id = os.getenv("COURSE_ID")
