@@ -6,7 +6,7 @@ def get_schedule(client: ApiClient, classroom_id: str, dt_start_ge: str, dt_star
         "classroom_id": classroom_id,
         "dt_start_ge": dt_start_ge,
         "dt_start_le": dt_start_le,
-        "count": 10, # 여기 확인해보기
+        "count": count,
     }
     return client.get("/schedule", params=params)
  
