@@ -120,7 +120,7 @@ class TestCommonGetArticleNegative:
         ids=["missing_skip", "missing_count"],
     )
     def test_common_get_article_missing_required_param(
-        self, request, classroom_client, cid_fixture, base_params
+        self, request, classroom_client, cid_fixture, missing_param, base_params
     ):
         """
         [Negative] 학습자/교육자 권한으로 게시글 목록 API를 호출한다.
@@ -159,6 +159,7 @@ class TestCommonCreateArticlePositive:
         print(f"\n생성된 게시글 ID (교육자): {educator_created_article_id}")
  
  
+
 class TestCommonCreateArticleNegative:
     """필수 파라미터 누락 - 학습자/교육자 공통"""
  
