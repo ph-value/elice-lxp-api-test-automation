@@ -9,10 +9,7 @@ from utils.api_article import (
     get_articles_missing_param,
 )
  
-
-BOARD_ID = 10142
-EDUCATOR_BOARD_ID = 10140
- 
+OTHER_USER_BOARD_ARTICLE_ID = 69780
  
 def _make_title() -> str:
     """테스트 데이터 식별용 랜덤값 포함 title 생성 예: [QA TEST] 12345678"""
@@ -28,7 +25,6 @@ def student_created_article_id(rest_client, org_name_short, classroom_id):
         title=_make_title(),
         content="테스트 내용",
         is_secret=False,
-        board_id=BOARD_ID,
         classroom_id=classroom_id,
     )
     assert response.status_code == HTTP_OK, f"게시글 작성 실패: {response.text}"
@@ -46,7 +42,6 @@ def educator_created_article_id(rest_client, org_name_short, educator_classroom_
         title=_make_title(),
         content="테스트 내용",
         is_secret=False,
-        board_id=EDUCATOR_BOARD_ID,
         classroom_id=educator_classroom_id,
     )
     assert response.status_code == HTTP_OK, f"게시글 작성 실패: {response.text}"
@@ -111,6 +106,38 @@ class TestCommonGetArticleNegative:
  
         assert response.status_code == HTTP_UNPROCESSABLE_ENTITY
  
+ 
+class TestCommonGetArticleBoundary:
+    """경계값 검증 - 학습자/교육자 공통"""
+ 
+    # 게시글 목록 조회 - 경계값 검증
+    @pytest.mark.parametrize("cid_fixture", ["classroom_id", "educator_classroom_id"])
+    @pytest.mark.parametrize(
+        "params, expected_status",
+        [
+            ({"skip": -1, "count": 10}, HTTP_UNPROCESSABLE_ENTITY),
+            ({"skip": 0, "count": 0}, HTTP_OK),
+            ({"skip": 0, "count": 41}, HTTP_UNPROCESSABLE_ENTITY),
+        ],
+        ids=["skip_negative", "count_zero", "count_over_max"],
+    )
+    def test_common_get_article_boundary(self, request, classroom_client, cid_fixture, params, expected_status):
+        """
+        [Permission/Boundary] 경계값으로 게시글 목록 API를 호출한다.
+        케이스 1(skip=-1): 422가 반환되는지 검증한다.
+        케이스 2(count=0): 200 또는 빈 목록이 반환되는지 검증한다.
+        케이스 3(count=41): 422가 반환되는지 검증한다.
+        """
+        cid = request.getfixturevalue(cid_fixture)
+ 
+        response = get_articles_missing_param(classroom_client, cid, params)
+ 
+        # DEBUG : 응답 출력
+        print(f"\n[boundary] params={params} 응답: {response.status_code}")
+ 
+        assert response.status_code == expected_status
+ 
+ 
 # [공통] 게시글 신규 작성 - POST /org/{org}/board/article/edit/
 class TestCommonCreateArticlePositive:
     """정상 신규 작성 - 학습자/교육자 공통"""
@@ -127,7 +154,6 @@ class TestCommonCreateArticlePositive:
 
         # DEBUG : 생성된 게시글 ID 출력
         print(f"\n생성된 게시글 ID: {aid}")
- 
  
  
 class TestCommonCreateArticleNegative:
@@ -150,11 +176,11 @@ class TestCommonCreateArticleNegative:
                 {"title": "[QA TEST] 제목", "content": "테스트 내용"},
             ),
             (
-                "board_id_and_classroom_id",
+                "classroom_id",
                 {"title": "[QA TEST] 제목", "content": "테스트 내용", "is_secret": False},
             ),
         ],
-        ids=["missing_title", "missing_content", "missing_is_secret", "missing_board_id_and_classroom_id"],
+        ids=["missing_title", "missing_content", "missing_is_secret", "classroom_id"],
     )
     def test_common_create_article_missing_required_param(
         self, rest_client, org_name_short, classroom_id, missing_param, base_data
@@ -162,11 +188,10 @@ class TestCommonCreateArticleNegative:
         """
         [Negative] 학습자 권한으로 게시글 작성 API를 호출한다.
         필수 파라미터를 하나씩 누락했을 때 케이스 1~3은 _result.status_code 400,
-        케이스 4(board_id, classroom_id 둘 다 누락)는 _result.status_code 409이 반환되는지 검증한다.
+        케이스 4 classroom_id 누락은 HTTP 200 반환, Response Body 상 status_code=409 반환인지 검증한다.
         """
-        if missing_param != "board_id_and_classroom_id":
+        if missing_param != "classroom_id":
             data = {
-                "board_id": BOARD_ID,
                 "classroom_id": classroom_id,
                 **base_data,
             }
@@ -184,20 +209,21 @@ class TestCommonCreateArticleNegative:
             assert result["status_code"] == HTTP_CONFLICT
             
 
+
 # [공통] 게시글 수정 - POST /org/{org}/board/article/edit/
 class TestCommonUpdateArticlePositive:
     """정상 수정 - 학습자/교육자 공통"""
 
     # 게시글 수정 - 학습자/교육자
     @pytest.mark.parametrize(
-        "cid_fixture, aid_fixture, board_id",
+        "cid_fixture, aid_fixture",
         [
-            ("classroom_id", "student_created_article_id", BOARD_ID),
-            ("educator_classroom_id", "educator_created_article_id", EDUCATOR_BOARD_ID),
+            ("classroom_id", "student_created_article_id"),
+            ("educator_classroom_id", "educator_created_article_id"),
         ],
         ids=["student", "educator"],
     )
-    def test_common_update_article(self, request, rest_client, org_name_short, cid_fixture, aid_fixture, board_id):
+    def test_common_update_article(self, request, rest_client, org_name_short, cid_fixture, aid_fixture):
         """
         [Positive] 학습자/교육자 권한으로 게시글 수정 API를 호출한다.
         신규 작성된 게시글 ID로 수정 요청했을 때 200 OK가 반환되는지 검증한다.
@@ -211,13 +237,47 @@ class TestCommonUpdateArticlePositive:
             title=_make_title(),
             content="수정된 내용",
             is_secret=False,
-            board_id=board_id,
             classroom_id=cid,
             board_article_id=article_id,
         )
 
         assert response.status_code == HTTP_OK
         assert response.headers[CONTENT_TYPE].startswith("application/json")
+        
+        # DEBUG : 수정된 게시글 ID 출력
+        print(f"\n수정된 게시글 ID: {article_id} / 응답: {response.status_code}")
+
+
+class TestCommonUpdateArticlePermission:
+    """권한 검증 - 타인 게시글 수정 시도"""
+ 
+    # 게시글 수정 - 타인 게시글 수정 시도
+    def test_common_update_article_forbidden_other_user(self, rest_client, org_name_short, classroom_id):
+        """
+        [Permission] 타인이 작성한 게시글 ID로 수정 API를 호출한다.
+        타인의 게시글 수정 시도 시 HTTP 200, Response Body 상 status_code=400 반환되는지 검증한다.
+        """
+        response = create_or_update_article(
+            rest_client,
+            org=org_name_short,
+            title="수정 시도",
+            content="수정 시도 내용",
+            is_secret=False,
+            classroom_id=classroom_id,
+            board_article_id=OTHER_USER_BOARD_ARTICLE_ID,
+        )
+ 
+        assert response.status_code == HTTP_OK
+        result = response.json()["_result"]
+        assert result["status_code"] == HTTP_BAD_REQUEST
+        
+        # DEBUG : 응답 출력
+        print(f"\n[타인 게시글 수정 시도] 응답: {response.status_code} {result['status_code']}")
+
+
+
+
+ 
 
 
 # [공통] 게시글 상세 조회 - GET /org/{org}/board/article/get/
@@ -263,4 +323,4 @@ class TestCommonGetArticleDetailNegative:
         result = response.json()["_result"]
         assert result["status_code"] == HTTP_BAD_REQUEST
  
-
+ 
