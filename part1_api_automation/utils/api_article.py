@@ -26,7 +26,6 @@ def create_or_update_article(
     title: str,
     content: str,
     is_secret: bool,
-    board_id: int,
     classroom_id: str,
     board_article_id: int | None = None,
 ):
@@ -38,7 +37,6 @@ def create_or_update_article(
         "title": title,
         "content": content,
         "is_secret": is_secret,
-        "board_id": board_id,
         "classroom_id": classroom_id,
     }
     if board_article_id is not None:
