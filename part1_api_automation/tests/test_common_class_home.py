@@ -1,3 +1,5 @@
+import pytest
+
 from part1_api_automation.constants import *
 
 
@@ -31,6 +33,103 @@ class TestClassHomeDashboardScheduleSummary:
         summary = response.json()
         assert isinstance(summary, dict)
         assert isinstance(summary.get("days"), list)
+
+
+class TestClassHomeDashboardScheduleSummaryNegative:
+    """클래스 홈 대시보드 수업 일정-일주일 API 네거티브 검증"""
+
+    PATH = "/schedule/summary"
+
+    @pytest.mark.parametrize(
+        "missing_param, base_params",
+        [
+            (
+                CLASSROOM_ID,
+                {
+                    DATE_START: SUMMARY_DATE_START,
+                    DATE_END: SUMMARY_DATE_END,
+                },
+            ),
+            (
+                DATE_START,
+                {
+                    DATE_END: SUMMARY_DATE_END,
+                },
+            ),
+            (
+                DATE_END,
+                {
+                    DATE_START: SUMMARY_DATE_START,
+                },
+            ),
+        ],
+        ids=["missing_classroom_id", "missing_date_start", "missing_date_end"],
+    )
+    def test_missing_required_param(
+        self,
+        classroom_client,
+        classroom_id,
+        missing_param,
+        base_params,
+    ):
+        """
+        [Negative] 클래스 홈 대시보드의 수업 일정-일주일 API를 호출한다.
+        필수 파라미터를 하나씩 누락했을 때 422 Unprocessable Entity가 반환되는지 검증한다.
+        """
+        if missing_param == CLASSROOM_ID:
+            params = base_params
+        else:
+            params = {
+                CLASSROOM_ID: classroom_id,
+                **base_params,
+            }
+
+        response = classroom_client.get(self.PATH, params=params)
+
+        assert response.status_code == HTTP_UNPROCESSABLE_ENTITY
+
+    @pytest.mark.parametrize(
+        "invalid_params",
+        [
+            {
+                DATE_START: "abc",
+                DATE_END: SUMMARY_DATE_END,
+            },
+            {
+                DATE_START: SUMMARY_DATE_START,
+                DATE_END: "2026-13-99",
+            },
+        ],
+        ids=["invalid_date_start", "invalid_date_end"],
+    )
+    def test_invalid_date(self, classroom_client, classroom_id, invalid_params):
+        """
+        [Negative] 클래스 홈 대시보드의 수업 일정-일주일 API를 호출한다.
+        잘못된 날짜 형식을 전달했을 때 422 Unprocessable Entity가 반환되는지 검증한다.
+        """
+        params = {
+            CLASSROOM_ID: classroom_id,
+            **invalid_params,
+        }
+
+        response = classroom_client.get(self.PATH, params=params)
+
+        assert response.status_code == HTTP_UNPROCESSABLE_ENTITY
+
+    def test_inverted_date_range(self, classroom_client, classroom_id):
+        """
+        [Negative] 클래스 홈 대시보드의 수업 일정-일주일 API를 호출한다.
+        date_start가 date_end보다 클 때 409 Conflict가 반환되는지 검증한다.
+        """
+        params = {
+            CLASSROOM_ID: classroom_id,
+            DATE_START: "2026-05-19",
+            DATE_END: "2026-05-18",
+        }
+
+        response = classroom_client.get(self.PATH, params=params)
+
+        assert response.status_code == HTTP_CONFLICT
 
 # 클래스 홈-대시보드-수업 일정-오늘
 class TestClassHomeDashboardScheduleToday:
