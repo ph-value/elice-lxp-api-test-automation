@@ -276,3 +276,31 @@ class TestClassHomeDashboardArticleNegative:
         response = classroom_client.get(path, params=params)
 
         assert response.status_code == HTTP_UNPROCESSABLE_ENTITY
+
+
+class TestClassHomeDashboardArticleBoundary:
+    """클래스 홈 대시보드 게시판 API 경계값 검증"""
+
+    DASHBOARD_ARTICLE_SORT_BY = "created_desc"
+    DASHBOARD_ARTICLE_SKIP = 0
+
+    def _path(self, classroom_id):
+        return f"/classroom/{classroom_id}/article"
+
+    def test_count_zero(self, classroom_client, classroom_id):
+        """
+        [Boundary] 클래스 홈 대시보드의 게시판 API를 호출한다.
+        count=0을 전달했을 때 200 OK와 빈 게시글 목록이 반환되는지 검증한다.
+        """
+        path = self._path(classroom_id)
+        params = {
+            "sort_by": self.DASHBOARD_ARTICLE_SORT_BY,
+            "skip": self.DASHBOARD_ARTICLE_SKIP,
+            COUNT: 0,
+        }
+
+        response = classroom_client.get(path, params=params)
+
+        assert response.status_code == HTTP_OK
+        assert response.headers[CONTENT_TYPE].startswith("application/json")
+        assert response.json() == []
