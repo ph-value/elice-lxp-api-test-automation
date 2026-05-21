@@ -2,7 +2,7 @@ import json
 import pytest
 from part1_api_automation.constants import HTTP_OK
 
-MATERIAL_EXERCISE_ID = 55202910
+MATERIAL_EXERCISE_ID = 55219244
 EXPECTED_TITLE = "세 버섯 정렬하기"
 EXPECTED_DIFFICULTY_TYPE = 10
 EXPECTED_ENV_TYPE = 3
