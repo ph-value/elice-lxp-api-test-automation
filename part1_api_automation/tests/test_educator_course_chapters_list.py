@@ -2,7 +2,7 @@ import pytest
 import os
 from part1_api_automation.constants import HTTP_OK
 
-COURSE_ID = 775908
+COURSE_ID = 776181
 EXPECTED_CHAPTERS = [
     "[Test] 알고리즘 테스트 체험용 문항"
 ]
