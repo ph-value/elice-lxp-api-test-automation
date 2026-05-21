@@ -210,3 +210,69 @@ class TestClassHomeDashboardArticle:
             assert isinstance(article, dict), "게시글 데이터가 dict 형식이 아닙니다."
             assert self.DASHBOARD_ARTICLE_KEYS.issubset(article.keys()), "게시글 데이터에 필수 필드가 없습니다."
 
+
+class TestClassHomeDashboardArticleNegative:
+    """클래스 홈 대시보드 게시판 API 네거티브 검증"""
+
+    DASHBOARD_ARTICLE_SKIP = 0
+    DASHBOARD_ARTICLE_COUNT = 3
+
+    def _path(self, classroom_id):
+        return f"/classroom/{classroom_id}/article"
+
+    @pytest.mark.parametrize(
+        "sort_by",
+        [
+            "invalid_sort",
+            "",
+        ],
+        ids=["invalid_sort_by", "empty_sort_by"],
+    )
+    def test_invalid_sort_by(self, classroom_client, classroom_id, sort_by):
+        """
+        [Negative] 클래스 홈 대시보드의 게시판 API를 호출한다.
+        잘못된 sort_by를 전달했을 때 422 Unprocessable Entity가 반환되는지 검증한다.
+        """
+        path = self._path(classroom_id)
+        params = {
+            "sort_by": sort_by,
+            "skip": self.DASHBOARD_ARTICLE_SKIP,
+            COUNT: self.DASHBOARD_ARTICLE_COUNT,
+        }
+
+        response = classroom_client.get(path, params=params)
+
+        assert response.status_code == HTTP_UNPROCESSABLE_ENTITY
+
+    @pytest.mark.parametrize(
+        "invalid_params",
+        [
+            {
+                "skip": -1,
+                COUNT: DASHBOARD_ARTICLE_COUNT,
+            },
+            {
+                "skip": DASHBOARD_ARTICLE_SKIP,
+                COUNT: "abc",
+            },
+            {
+                "skip": DASHBOARD_ARTICLE_SKIP,
+                COUNT: -1,
+            },
+        ],
+        ids=["negative_skip", "invalid_count_type", "negative_count"],
+    )
+    def test_invalid_paging(self, classroom_client, classroom_id, invalid_params):
+        """
+        [Negative] 클래스 홈 대시보드의 게시판 API를 호출한다.
+        잘못된 페이징 값을 전달했을 때 422 Unprocessable Entity가 반환되는지 검증한다.
+        """
+        path = self._path(classroom_id)
+        params = {
+            "sort_by": "created_desc",
+            **invalid_params,
+        }
+
+        response = classroom_client.get(path, params=params)
+
+        assert response.status_code == HTTP_UNPROCESSABLE_ENTITY
