@@ -1,7 +1,7 @@
 import os
 import pytest
 from part1_api_automation.conftest import api_timeout, auth_sessionkey, rest_api_base_url
-from part1_api_automation.constants import HTTP_OK
+from part1_api_automation.constants import HTTP_OK, ORG_NAME_SHORT
 from part1_api_automation.utils.api_client import ApiClient
 
 # 데이터와 로직을 분리하기 위한 테스트 데이터 정의
@@ -20,19 +20,15 @@ from part1_api_automation.utils.api_client import ApiClient
         )
     ]
 )
-def test_get_algorithm_lecture_material_list(course_client,auth_sessionkey, api_timeout, target_org, lecture_params, expected_titles):
+def test_get_algorithm_lecture_material_list(course_client, target_org, lecture_params, expected_titles):
     """
     [Positive] 교육자 권한으로 특정 강의의 자료 목록을 정상적으로 조회하는지 검증하는 시나리오
     """
 
-    client = ApiClient(
-        base_url=course_client.base_url,
-        authorization=auth_sessionkey,
-        org_name_short=target_org,
-        timeout=api_timeout
-    )
-
-    response = client.get(
+    response = course_client.get(
+         headers={
+            ORG_NAME_SHORT: target_org,
+        },
         path="/lecture_page",
         params=lecture_params)
     
