@@ -5,7 +5,6 @@ import pytest
 from part1_api_automation.constants import *
 from utils.api_schedule import (
     create_schedule,
-    create_schedule_missing_param,
     delete_schedule,
     get_schedule,
 )
@@ -27,31 +26,35 @@ def _make_summary() -> str:
 def created_schedule_id(classroom_client, educator_classroom_id):
     """일정 생성 후 GET으로 summary 매칭하여 schedule_id 반환"""
     summary = _make_summary()
-
+ 
     # 1. 일정 생성
-    create_response = create_schedule(classroom_client, educator_classroom_id, summary, CREATE_DT_START, CREATE_DT_END)
+    create_response = create_schedule(classroom_client, {
+        "classroom_id": educator_classroom_id,
+        "summary": summary,
+        "dt_start": CREATE_DT_START,
+        "dt_end": CREATE_DT_END,
+    })
     assert create_response.status_code == HTTP_OK, f"일정 생성 실패: {create_response.text}"
-
+ 
     # 2. 목록 조회 후 summary 매칭으로 schedule_id 확보
-    list_response = get_schedule(classroom_client, educator_classroom_id, DT_START_GE, DT_START_LE, SCHEDULE_COUNT)
+    list_response = get_schedule(classroom_client, {
+        "classroom_id": educator_classroom_id,
+        "dt_start_ge": DT_START_GE,
+        "dt_start_le": DT_START_LE,
+        "count": SCHEDULE_COUNT,
+    })
     assert list_response.status_code == HTTP_OK, f"일정 목록 조회 실패: {list_response.text}"
-
+ 
     schedule_id = next(
         (s["id"] for s in list_response.json() if s["summary"] == summary),
         None,
     )
     assert schedule_id, f"생성된 일정을 목록에서 찾을 수 없습니다. summary: {summary}"
-
+ 
+    # DEBUG
     print(f"생성된 일정 schedule_id: {schedule_id}")
-
-    yield schedule_id
-
-    # teardown - 테스트 후 무조건 삭제 시도
-    try:
-        delete_schedule(classroom_client, schedule_id, educator_classroom_id)
-        print(f"\nteardown: 일정 삭제 완료 schedule_id: {schedule_id}")
-    except Exception as e:
-        print(f"\nteardown: 일정 삭제 실패 schedule_id: {schedule_id} / {e}")
+ 
+    return schedule_id
  
  
 # [교육자] 수업 일정 생성/삭제 - POST /schedule · DELETE /schedule/{schedule_id}
@@ -113,7 +116,7 @@ class TestEducatorCreateScheduleNegative:
         else:
             body = base_body
  
-        response = create_schedule_missing_param(classroom_client, body)
+        response = create_schedule(classroom_client, body)
  
         # DEBUG
         print(f"\n[{missing_param} 누락] 응답: {response.status_code}")
@@ -130,7 +133,12 @@ class TestEducatorCreateSchedulePermission:
         [Permission] 학습자 classroom_id로 수업 일정 생성 API를 호출한다.
         학습자 클래스에 요청했을 때 403 Forbidden이 반환되는지 검증한다.
         """
-        response = create_schedule(classroom_client, classroom_id, _make_summary(), CREATE_DT_START, CREATE_DT_END)
+        response = create_schedule(classroom_client, {
+            "classroom_id": classroom_id,
+            "summary": _make_summary(),
+            "dt_start": CREATE_DT_START,
+            "dt_end": CREATE_DT_END,
+        })
  
         # DEBUG
         print(f"\n[학습자 권한] 응답: {response.status_code}")
