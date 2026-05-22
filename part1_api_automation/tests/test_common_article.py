@@ -36,8 +36,12 @@ def student_created_article_id(rest_client, org_name_short, classroom_id):
 
     # teardown - 모든 테스트 종료 후 삭제
     try:
-        delete_article(rest_client, org_name_short, board_article_id)
-        print(f"\nteardown: 게시글 삭제 완료 board_article_id: {board_article_id}")
+        delete_response = delete_article(rest_client, org_name_short, board_article_id)
+        result = delete_response.json().get("_result", {})
+        if result.get("status") == "ok":
+            print(f"\nteardown: 게시글 삭제 완료 board_article_id: {board_article_id}")
+        else:
+            print(f"\nteardown: 게시글 삭제 실패 board_article_id: {board_article_id} / {result}")
     except Exception as e:
         print(f"\nteardown: 게시글 삭제 실패 board_article_id: {board_article_id} / {e}")
  
@@ -61,8 +65,12 @@ def educator_created_article_id(rest_client, org_name_short, educator_classroom_
 
     # teardown - 모든 테스트 종료 후 삭제
     try:
-        delete_article(rest_client, org_name_short, board_article_id)
-        print(f"\nteardown: 게시글 삭제 완료 board_article_id: {board_article_id}")
+        delete_response = delete_article(rest_client, org_name_short, board_article_id)
+        result = delete_response.json().get("_result", {})
+        if result.get("status") == "ok":
+            print(f"\nteardown: 게시글 삭제 완료 board_article_id: {board_article_id}")
+        else:
+            print(f"\nteardown: 게시글 삭제 실패 board_article_id: {board_article_id} / {result}")
     except Exception as e:
         print(f"\nteardown: 게시글 삭제 실패 board_article_id: {board_article_id} / {e}")
  
@@ -244,11 +252,12 @@ class TestCommonCreateAndDeleteArticlePositive:
         # 2. 게시글 삭제
         delete_response = delete_article(rest_client, org_name_short, board_article_id)
 
-        # DEBUG 
-        print(f"삭제 응답: {delete_response.status_code}")
-
         assert delete_response.status_code == HTTP_OK
+        result = delete_response.json()["_result"]
+        assert result["status_code"] == HTTP_OK
 
+        # DEBUG 
+        print(f"삭제 응답: {delete_response.status_code} / {result["status_code"]}")
 
 class TestCommonDeleteArticleNegative:
     """필수 파라미터 누락 / 존재하지 않는 ID - 학습자/교육자 공통"""
