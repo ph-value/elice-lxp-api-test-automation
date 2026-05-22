@@ -27,25 +27,31 @@ def _make_summary() -> str:
 def created_schedule_id(classroom_client, educator_classroom_id):
     """일정 생성 후 GET으로 summary 매칭하여 schedule_id 반환"""
     summary = _make_summary()
- 
+
     # 1. 일정 생성
     create_response = create_schedule(classroom_client, educator_classroom_id, summary, CREATE_DT_START, CREATE_DT_END)
     assert create_response.status_code == HTTP_OK, f"일정 생성 실패: {create_response.text}"
- 
+
     # 2. 목록 조회 후 summary 매칭으로 schedule_id 확보
     list_response = get_schedule(classroom_client, educator_classroom_id, DT_START_GE, DT_START_LE, SCHEDULE_COUNT)
     assert list_response.status_code == HTTP_OK, f"일정 목록 조회 실패: {list_response.text}"
- 
+
     schedule_id = next(
         (s["id"] for s in list_response.json() if s["summary"] == summary),
         None,
     )
     assert schedule_id, f"생성된 일정을 목록에서 찾을 수 없습니다. summary: {summary}"
- 
-    # DEBUG
+
     print(f"생성된 일정 schedule_id: {schedule_id}")
- 
-    return schedule_id
+
+    yield schedule_id
+
+    # teardown - 테스트 후 무조건 삭제 시도
+    try:
+        delete_schedule(classroom_client, schedule_id, educator_classroom_id)
+        print(f"\nteardown: 일정 삭제 완료 schedule_id: {schedule_id}")
+    except Exception as e:
+        print(f"\nteardown: 일정 삭제 실패 schedule_id: {schedule_id} / {e}")
  
  
 # [교육자] 수업 일정 생성/삭제 - POST /schedule · DELETE /schedule/{schedule_id}

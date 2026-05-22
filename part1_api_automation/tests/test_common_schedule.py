@@ -38,55 +38,42 @@ class TestCommonGetSchedulePositive:
             assert "dt_start" in schedule
             assert "dt_end" in schedule
  
-        # DEBUG : 수업 일정 목록 출력
+        # DEBUG
         for schedule in schedules:
             print(f"\n수업 일정 목록 출력: {schedule.get('summary')}")
  
  
 class TestCommonGetScheduleNegative:
     """필수 파라미터 누락 - 학습자/교육자 공통"""
- 
+
     # 수업 일정 목록 조회 - 필수 파라미터 누락
-    @pytest.mark.parametrize("client_fixture", ["classroom_client", "classroom_client"])
+    @pytest.mark.parametrize("cid_fixture", ["classroom_id", "educator_classroom_id"])
     @pytest.mark.parametrize(
         "missing_param, base_params",
         [
-            (
-                CLASSROOM_ID,
-                {"dt_start_ge": DT_START_GE, "dt_start_le": DT_START_LE, COUNT: SCHEDULE_COUNT},
-            ),
-            (
-                "dt_start_ge",
-                {"dt_start_le": DT_START_LE, COUNT: SCHEDULE_COUNT},
-            ),
-            (
-                "dt_start_le",
-                {"dt_start_ge": DT_START_GE, COUNT: SCHEDULE_COUNT},
-            ),
-            (
-                COUNT,
-                {"dt_start_ge": DT_START_GE, "dt_start_le": DT_START_LE},
-            ),
+            (CLASSROOM_ID, {"dt_start_ge": DT_START_GE, "dt_start_le": DT_START_LE, "count": SCHEDULE_COUNT}),
+            ("dt_start_ge", {"dt_start_le": DT_START_LE, "count": SCHEDULE_COUNT}),
+            ("dt_start_le", {"dt_start_ge": DT_START_GE, "count": SCHEDULE_COUNT}),
+            ("count", {"dt_start_ge": DT_START_GE, "dt_start_le": DT_START_LE}),
         ],
         ids=["missing_classroom_id", "missing_dt_start_ge", "missing_dt_start_le", "missing_count"],
     )
     def test_common_get_schedule_missing_required_param(
-        self, request, client_fixture, missing_param, base_params, classroom_id, educator_classroom_id
+        self, request, classroom_client, cid_fixture, missing_param, base_params
     ):
         """
         [Negative] 학습자/교육자 권한으로 수업 일정 목록 API를 호출한다.
         필수 파라미터를 하나씩 누락했을 때 422 Unprocessable Entity가 반환되는지 검증한다.
         """
-        client = request.getfixturevalue(client_fixture)
- 
+        cid = request.getfixturevalue(cid_fixture)
+
         if missing_param != CLASSROOM_ID:
-            cid = educator_classroom_id if client_fixture == "classroom_client" else classroom_id
             params = {CLASSROOM_ID: cid, **base_params}
         else:
             params = base_params
- 
-        response = get_schedule_missing_param(client, params)
- 
+
+        response = get_schedule_missing_param(classroom_client, params)
+
         assert response.status_code == HTTP_UNPROCESSABLE_ENTITY
  
 
