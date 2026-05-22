@@ -28,7 +28,7 @@ from part1_api_automation.constants import HTTP_OK
 )
 def test_get_student_dashboard_lecture_progress(dashboard_client, student_id, query_params, expected_titles):
     """
-    [Positive] 학습자 권한으로 대시보드의 '수업별 학습 현황' 목록을 조회하고, 동적으로 변하는 지표들의 유효성을 검증하는 시나리오
+    [Positive] 학습자 특정 과목 > 학습 현황 페이지에서 마지막 섹션(수업별 학습 현황 > 강의 단원 별 평균 학습 진행률, 평균 실습 자료 점수, 테스트 점수 현황) 조회 하는 시나리오
     """
     
     # 1. API 호출 수행
