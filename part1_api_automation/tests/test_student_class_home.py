@@ -126,13 +126,7 @@ class TestStudentClassHomeCourse:
             assert "id" in course["course"], "course 데이터에 id가 없습니다."
             assert "title" in course["course"], "course 데이터에 title이 없습니다."
 
-
-class TestStudentClassHomeCoursePermission:
-    """클래스 홈-대시보드-학습 과목 API 권한 테스트"""
-
-    def _path(self, student_id: str):
-        return f"/student/{student_id}/course"
-
+    # Permission 검증: 다른 학습자 ID로 요청 시 403 Forbidden 반환 여부 확인
     def test_forbidden_for_other_student_id(
         self,
         dashboard_client: ApiClient,
