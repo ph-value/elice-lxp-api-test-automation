@@ -15,7 +15,7 @@ from part1_api_automation.constants import HTTP_OK
 )
 def test_get_student_dashboard_study_progress(dashboard_client, course_id, query_params):
     """
-    [Positive] 학습자 권한으로 특정 과목의 대시보드 5대 핵심 지표(진도율, 점수, 제출수 등)의 데이터 유효성을 동적으로 검증하는 시나리오
+    [Positive] 학습자 특정 과목 > 학습 현황 페이지에서 1,2,3번째 섹션(학습 진행률, 평균 실습 자료 점수, 평균 테스트 점수, 실습 자료 점수, 테스트 점수 현황 조회 시나리오
     """
     
     # 1. API 호출 수행
