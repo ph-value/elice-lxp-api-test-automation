@@ -3,10 +3,9 @@ from part1_api_automation.constants import HTTP_OK
 
 # 데이터와 로직을 분리하기 위한 테스트 데이터 정의
 @pytest.mark.parametrize(
-    "student_id, query_params, expected_titles",
+    "query_params, expected_titles",
     [
         (
-            8906993,
             {
                 "classroom_id": "11968486-1a7b-4105-8ae3-b397ea4f54a7",
                 "course_id": 767828,
@@ -14,7 +13,6 @@ from part1_api_automation.constants import HTTP_OK
                 "offset": 0,
                 "count": 40
             },
-            
             [
                 "01 테스팅 개념",
                 "02 테스팅 프로세스",
