@@ -43,3 +43,7 @@ def create_or_update_article(
         data["board_article_id"] = board_article_id
  
     return client.request("POST", f"/org/{org}/board/article/edit/", data=data)
+
+def delete_article(client: ApiClient, org: str, board_article_id: int):
+    data = {"board_article_id": board_article_id}
+    return client.request("POST", f"/org/{org}/board/article/delete/", data=data)

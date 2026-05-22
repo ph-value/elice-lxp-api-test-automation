@@ -7,9 +7,10 @@ from utils.api_article import (
     get_article_detail,
     create_or_update_article,
     get_articles_missing_param,
+    delete_article
 )
  
-OTHER_USER_BOARD_ARTICLE_ID = 69780
+OTHER_USER_BOARD_ARTICLE_ID = 72622
  
 def _make_title() -> str:
     """테스트 데이터 식별용 랜덤값 포함 title 생성 예: [QA TEST] 12345678"""
@@ -30,7 +31,15 @@ def student_created_article_id(rest_client, org_name_short, classroom_id):
     assert response.status_code == HTTP_OK, f"게시글 작성 실패: {response.text}"
     board_article_id = response.json().get("board_article_id")
     assert board_article_id, f"응답에 board_article_id가 없습니다: {response.json()}"
-    return board_article_id
+
+    yield board_article_id
+
+    # teardown - 모든 테스트 종료 후 삭제
+    try:
+        delete_article(rest_client, org_name_short, board_article_id)
+        print(f"\nteardown: 게시글 삭제 완료 board_article_id: {board_article_id}")
+    except Exception as e:
+        print(f"\nteardown: 게시글 삭제 실패 board_article_id: {board_article_id} / {e}")
  
  
 @pytest.fixture(scope="module")
@@ -47,7 +56,15 @@ def educator_created_article_id(rest_client, org_name_short, educator_classroom_
     assert response.status_code == HTTP_OK, f"게시글 작성 실패: {response.text}"
     board_article_id = response.json().get("board_article_id")
     assert board_article_id, f"응답에 board_article_id가 없습니다: {response.json()}"
-    return board_article_id
+
+    yield board_article_id
+
+    # teardown - 모든 테스트 종료 후 삭제
+    try:
+        delete_article(rest_client, org_name_short, board_article_id)
+        print(f"\nteardown: 게시글 삭제 완료 board_article_id: {board_article_id}")
+    except Exception as e:
+        print(f"\nteardown: 게시글 삭제 실패 board_article_id: {board_article_id} / {e}")
  
 
 # [공통] 게시글 목록 조회 - GET /classroom/{classroom_id}/article
@@ -75,7 +92,7 @@ class TestCommonGetArticlePositive:
             assert "user" in article
             assert "created" in article
  
-        # DEBUG : 게시글 목록 출력
+        # DEBUG 
         for article in articles:
             print(f"\n게시글 목록 출력: {article.get('title')}")
             
@@ -132,30 +149,13 @@ class TestCommonGetArticleBoundary:
  
         response = get_articles_missing_param(classroom_client, cid, params)
  
-        # DEBUG : 응답 출력
+        # DEBUG 
         print(f"\n[boundary] params={params} 응답: {response.status_code}")
  
         assert response.status_code == expected_status
  
  
-# [공통] 게시글 신규 작성 - POST /org/{org}/board/article/edit/
-class TestCommonCreateArticlePositive:
-    """정상 신규 작성 - 학습자/교육자 공통"""
 
-    # 게시글 신규 작성 - 학습자/교육자
-    @pytest.mark.parametrize("aid_fixture", ["student_created_article_id", "educator_created_article_id"])
-    def test_common_create_article(self, request, aid_fixture):
-        """
-        [Positive] 학습자/교육자 권한으로 게시글 신규 작성 API를 호출한다.
-        필수 파라미터를 모두 전달했을 때 200 OK와 board_article_id가 반환되는지 검증한다.
-        """
-        aid = request.getfixturevalue(aid_fixture)
-        assert aid is not None
-
-        # DEBUG : 생성된 게시글 ID 출력
-        print(f"\n생성된 게시글 ID: {aid}")
- 
- 
 class TestCommonCreateArticleNegative:
     """필수 파라미터 누락 - 학습자/교육자 공통"""
  
@@ -207,7 +207,81 @@ class TestCommonCreateArticleNegative:
             assert response.status_code == HTTP_OK
             result = response.json()["_result"]
             assert result["status_code"] == HTTP_CONFLICT
-            
+
+
+# [공통] 게시글 생성/삭제 - POST /org/{org}/board/article/edit/ · POST /org/{org}/board/article/delete/
+class TestCommonCreateAndDeleteArticlePositive:
+    """정상 생성 및 삭제 - 학습자/교육자 공통"""
+
+    # 게시글 생성 및 삭제 - 학습자/교육자
+    @pytest.mark.parametrize(
+        "cid_fixture",["classroom_id", "educator_classroom_id"],
+        ids=["student", "educator"],
+    )
+    def test_common_create_and_delete_article(self, request, rest_client, org_name_short, cid_fixture):
+        """
+        [Positive] 학습자/교육자 권한으로 게시글 생성 후 삭제 API를 호출한다.
+        생성된 board_article_id로 삭제 요청했을 때 200 OK가 반환되는지 검증한다.
+        """
+        cid = request.getfixturevalue(cid_fixture)
+
+        # 1. 게시글 생성
+        create_response = create_or_update_article(
+            rest_client,
+            org=org_name_short,
+            title=_make_title(),
+            content="삭제 테스트용 내용",
+            is_secret=False,
+            classroom_id=cid,
+        )
+        assert create_response.status_code == HTTP_OK, f"게시글 생성 실패: {create_response.text}"
+        board_article_id = create_response.json().get("board_article_id")
+        assert board_article_id, f"응답에 board_article_id가 없습니다: {create_response.json()}"
+
+        # DEBUG 
+        print(f"\n생성된 게시글 ID: {board_article_id}")
+
+        # 2. 게시글 삭제
+        delete_response = delete_article(rest_client, org_name_short, board_article_id)
+
+        # DEBUG 
+        print(f"삭제 응답: {delete_response.status_code}")
+
+        assert delete_response.status_code == HTTP_OK
+
+
+class TestCommonDeleteArticleNegative:
+    """필수 파라미터 누락 / 존재하지 않는 ID - 학습자/교육자 공통"""
+
+    # 게시글 삭제 - board_article_id 누락
+    def test_common_delete_article_missing_board_article_id(self, rest_client, org_name_short):
+        """
+        [Negative] board_article_id를 누락하고 게시글 삭제 API를 호출한다.
+        HTTP 200 반환, Response Body 상 status_code=400인지 검증한다.
+        """
+        response = rest_client.request("POST", f"/org/{org_name_short}/board/article/delete/", data={})
+
+        assert response.status_code == HTTP_OK
+        result = response.json()["_result"]
+        assert result["status_code"] == HTTP_BAD_REQUEST
+
+        # DEBUG 
+        print(f"\n[board_article_id 누락] 응답: {response.status_code} / {result['status_code']}")
+
+    # 게시글 삭제 - 존재하지 않는 board_article_id
+    def test_common_delete_article_not_found(self, rest_client, org_name_short):
+        """
+        [Negative] 존재하지 않는 board_article_id로 게시글 삭제 API를 호출한다.
+        HTTP 200 반환, Response Body 상 status_code=400인지 검증한다.
+        """
+        response = delete_article(rest_client, org_name_short, 99999999)
+
+        assert response.status_code == HTTP_OK
+        result = response.json()["_result"]
+        assert result["status_code"] == HTTP_BAD_REQUEST
+
+        # DEBUG
+        print(f"\n[존재하지 않는 ID] 응답: {response.status_code} / {result['status_code']}")
 
 
 # [공통] 게시글 수정 - POST /org/{org}/board/article/edit/
@@ -244,7 +318,7 @@ class TestCommonUpdateArticlePositive:
         assert response.status_code == HTTP_OK
         assert response.headers[CONTENT_TYPE].startswith("application/json")
         
-        # DEBUG : 수정된 게시글 ID 출력
+        # DEBUG
         print(f"\n수정된 게시글 ID: {article_id} / 응답: {response.status_code}")
 
 
@@ -271,13 +345,8 @@ class TestCommonUpdateArticlePermission:
         result = response.json()["_result"]
         assert result["status_code"] == HTTP_BAD_REQUEST
         
-        # DEBUG : 응답 출력
-        print(f"\n[타인 게시글 수정 시도] 응답: {response.status_code} {result['status_code']}")
-
-
-
-
- 
+        # DEBUG
+        print(f"\n[타인 게시글 수정 시도] 응답: {response.status_code} / {result['status_code']}")
 
 
 # [공통] 게시글 상세 조회 - GET /org/{org}/board/article/get/
@@ -304,7 +373,7 @@ class TestCommonGetArticleDetailPositive:
         assert "user" in article
         assert "created_datetime" in article
 
-        # DEBUG : 게시글 상세 출력
+        # DEBUG
         print(f"\n게시글 상세 출력: {article.get('title')}")
  
   
@@ -322,5 +391,3 @@ class TestCommonGetArticleDetailNegative:
         assert response.status_code == HTTP_OK
         result = response.json()["_result"]
         assert result["status_code"] == HTTP_BAD_REQUEST
- 
- 
