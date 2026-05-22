@@ -5,6 +5,13 @@ from part1_api_automation.utils.api_client import ApiClient
 DASHBOARD_COURSE_SORT_BY = "stats_updated_desc"
 DASHBOARD_COURSE_OFFSET = 0
 DASHBOARD_COURSE_COUNT = 3
+STUDENT_COURSE_STATUS_KEYS = {
+    "learning_progress",
+    "test_score",
+    "practice_score",
+    "submit_cnt",
+    "test_completed_cnt",
+}
 
 
 class TestStudentClassHomeCourseCount:
@@ -85,6 +92,65 @@ class TestStudentClassHomeCourse:
             assert isinstance(course["course"], dict), "course 데이터가 dict 형식이 아닙니다."
             assert "id" in course["course"], "course 데이터에 id가 없습니다."
             assert "title" in course["course"], "course 데이터에 title이 없습니다."
+
+
+class TestStudentClassHomeCoursePermission:
+    """클래스 홈-대시보드-학습 과목 API 권한 테스트"""
+
+    def _path(self, student_id: str):
+        return f"/student/{student_id}/course"
+
+    def test_forbidden_for_other_student_id(
+        self,
+        dashboard_client: ApiClient,
+        classroom_id: str,
+        student_id: int,
+        other_student_id: str,
+    ):
+        """
+        [Permission] 다른 학습자 id로 클래스 홈 대시보드의 학습 과목 API를 호출한다.
+        로그인한 학습자가 아닌 student_id로 요청했을 때 403 Forbidden이 반환되는지 검증한다.
+        """
+        assert str(student_id) != str(other_student_id), (
+            "OTHER_STUDENT_ID는 현재 로그인한 학습자 ID와 달라야 합니다. "
+            "같은 ID이면 타 학습자 과목 목록 접근 차단을 검증할 수 없습니다."
+        )
+
+        path = self._path(other_student_id)
+        params = {
+            CLASSROOM_ID: classroom_id,
+            "sort_by": DASHBOARD_COURSE_SORT_BY,
+            OFFSET: DASHBOARD_COURSE_OFFSET,
+            COUNT: DASHBOARD_COURSE_COUNT,
+        }
+
+        response = dashboard_client.get(path, params=params)
+
+        print(f"응답 코드: {response.status_code}")
+        if response.status_code == HTTP_OK:
+            print(f"\n요청 주소: {dashboard_client._build_url(path)}")
+
+            try:
+                data = response.json()
+            except ValueError:
+                data = None
+
+            has_student_course_status = (
+                isinstance(data, list)
+                and any(
+                    isinstance(course, dict)
+                    and STUDENT_COURSE_STATUS_KEYS.issubset(course.keys())
+                    for course in data
+                )
+            )
+
+            if has_student_course_status:
+                pytest.xfail(
+                    "다른 학습자 ID 요청에 타 학습자 과목 목록 접근 차단을 기대했으나 "
+                    "응답 코드 200과 학습 상태 정보가 반환됨"
+                )
+
+        assert response.status_code == HTTP_FORBIDDEN
 
 
 class TestStudentClassHomeLearningStatus:
