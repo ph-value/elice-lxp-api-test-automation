@@ -5,6 +5,7 @@ from part1_api_automation.utils.api_client import ApiClient
 DASHBOARD_COURSE_SORT_BY = "stats_updated_desc"
 DASHBOARD_COURSE_OFFSET = 0
 DASHBOARD_COURSE_COUNT = 3
+NON_MEMBER_CLASSROOM_ID = "941745bd-a9a1-45cc-b14f-e93929f40d05"  # QA 트랙 6기
 STUDENT_COURSE_STATUS_KEYS = {
     "learning_progress",
     "test_score",
@@ -232,3 +233,30 @@ class TestStudentClassHomeLearningStatus:
         assert my_score_data["account"]["id"] == student_id
 
         self._assert_learning_status_data(my_score_data)
+
+    def test_my_score_forbidden_for_non_member_classroom_id(
+        self,
+        dashboard_client: ApiClient,
+        classroom_id: str,
+        student_id: int,
+    ):
+        """
+        [Permission] 학습자 권한으로 클래스 학습현황의 내 점수 API를 호출한다.
+        비소속 classroom_id를 전달했을 때 409 Conflict가 반환되는지 검증한다.
+        """
+        assert classroom_id != NON_MEMBER_CLASSROOM_ID, (
+            "NON_MEMBER_CLASSROOM_ID는 현재 학습자 classroom ID와 달라야 합니다. "
+            "같은 ID이면 비소속 클래스 내 점수 접근 차단을 검증할 수 없습니다."
+        )
+
+        my_score_path = self._my_score_path(student_id)
+        response = dashboard_client.get(
+            my_score_path,
+            params={CLASSROOM_ID: NON_MEMBER_CLASSROOM_ID},
+        )
+
+        if response.status_code != HTTP_CONFLICT:
+            print(f"\n요청 주소: {dashboard_client._build_url(my_score_path)}")
+            print(f"응답 내용: {response.text}")
+
+        assert response.status_code == HTTP_CONFLICT
