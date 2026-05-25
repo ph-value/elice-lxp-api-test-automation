@@ -1,6 +1,8 @@
 # API base URLs
 ACCOUNT_API_BASE_URL = "https://api-account.elice.io"
 
+ACCOUNT_ME_PATH = "/account/me"
+
 # Query parameter keys
 CLASSROOM_ID = "classroom_id"
 COURSE_ID = "course_id"

@@ -16,7 +16,7 @@ load_dotenv(ENV_PATH)
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
-from part1_api_automation.constants import ACCOUNT_API_BASE_URL, CONTENT_TYPE, HTTP_OK
+from part1_api_automation.constants import ACCOUNT_API_BASE_URL, CONTENT_TYPE, HTTP_OK, ACCOUNT_ME_PATH
 from part1_api_automation.utils.api_client import ApiClient
 from part1_api_automation.utils.pytest_html_report import (
     add_report_extras,
@@ -26,9 +26,6 @@ from part1_api_automation.utils.pytest_html_report import (
 
 
 hide_capture_output = False
-
-ACCOUNT_ME_PATH = "/account/me"
-
 
 # pytest-html 리포트 메타데이터와 출력 옵션을 설정합니다.
 def pytest_configure(config):
