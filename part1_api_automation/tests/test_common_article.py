@@ -6,7 +6,6 @@ from utils.api_article import (
     get_articles,
     get_article_detail,
     create_or_update_article,
-    get_articles_missing_param,
     delete_article
 )
  
@@ -87,7 +86,7 @@ class TestCommonGetArticlePositive:
         필수 파라미터를 모두 전달했을 때 200 OK와 게시글 목록이 반환되는지 검증한다.
         """
         cid = request.getfixturevalue(cid_fixture)
-        response = get_articles(classroom_client, cid, skip=0, count=10)
+        response = get_articles(classroom_client, cid, {"skip": 0, "count": 10})
         
         assert response.status_code == HTTP_OK
         assert response.headers[CONTENT_TYPE].startswith("application/json")
@@ -127,7 +126,7 @@ class TestCommonGetArticleNegative:
         """
         cid = request.getfixturevalue(cid_fixture)
  
-        response = get_articles_missing_param(classroom_client, cid, base_params)
+        response = get_articles(classroom_client, cid, base_params)
  
         assert response.status_code == HTTP_UNPROCESSABLE_ENTITY
  
@@ -155,13 +154,12 @@ class TestCommonGetArticleBoundary:
         """
         cid = request.getfixturevalue(cid_fixture)
  
-        response = get_articles_missing_param(classroom_client, cid, params)
+        response = get_articles(classroom_client, cid, params)
  
         # DEBUG 
         print(f"\n[boundary] params={params} 응답: {response.status_code}")
  
         assert response.status_code == expected_status
- 
  
 
 class TestCommonCreateArticleNegative:
@@ -203,14 +201,14 @@ class TestCommonCreateArticleNegative:
                 "classroom_id": classroom_id,
                 **base_data,
             }
-            response = rest_client.request("POST", f"/org/{org_name_short}/board/article/edit/", data=data)
+            response = rest_client.post(f"/org/{org_name_short}/board/article/edit/", data=data)
  
             assert response.status_code == HTTP_OK
             result = response.json()["_result"]
             assert result["status_code"] == HTTP_BAD_REQUEST
         else:
             data = base_data
-            response = rest_client.request("POST", f"/org/{org_name_short}/board/article/edit/", data=data)
+            response = rest_client.post(f"/org/{org_name_short}/board/article/edit/", data=data)
  
             assert response.status_code == HTTP_OK
             result = response.json()["_result"]
@@ -223,7 +221,7 @@ class TestCommonCreateAndDeleteArticlePositive:
 
     # 게시글 생성 및 삭제 - 학습자/교육자
     @pytest.mark.parametrize(
-        "cid_fixture",["classroom_id", "educator_classroom_id"],
+        "cid_fixture", ["classroom_id", "educator_classroom_id"],
         ids=["student", "educator"],
     )
     def test_common_create_and_delete_article(self, request, rest_client, org_name_short, cid_fixture):
@@ -257,7 +255,8 @@ class TestCommonCreateAndDeleteArticlePositive:
         assert result["status_code"] == HTTP_OK
 
         # DEBUG 
-        print(f"삭제 응답: {delete_response.status_code} / {result["status_code"]}")
+        print(f"삭제 응답: {delete_response.status_code} / {result['status_code']}")
+
 
 class TestCommonDeleteArticleNegative:
     """필수 파라미터 누락 / 존재하지 않는 ID - 학습자/교육자 공통"""
@@ -268,7 +267,7 @@ class TestCommonDeleteArticleNegative:
         [Negative] board_article_id를 누락하고 게시글 삭제 API를 호출한다.
         HTTP 200 반환, Response Body 상 status_code=400인지 검증한다.
         """
-        response = rest_client.request("POST", f"/org/{org_name_short}/board/article/delete/", data={})
+        response = rest_client.post(f"/org/{org_name_short}/board/article/delete/", data={})
 
         assert response.status_code == HTTP_OK
         result = response.json()["_result"]
