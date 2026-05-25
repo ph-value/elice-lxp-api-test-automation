@@ -17,7 +17,7 @@ ORG_NAME_SHORT = "x-elice-org-name-short"
 CONTENT_TYPE = "Content-Type"
 
 # Header values
-QATRACK = "qatrack"
+STUDENT_ORG_NAME_SHORT = "qatrack"
 
 # Status codes
 HTTP_OK = 200

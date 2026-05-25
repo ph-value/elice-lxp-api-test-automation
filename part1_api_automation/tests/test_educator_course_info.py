@@ -91,13 +91,13 @@ class TestEducatorGetCourseInfoNegative:
         """
         [Negative] 잘못된 org로 과목 소개 조회 API를 호출한다.
         """
-        response = get_course_info(rest_client, QATRACK, COURSE_ID)
+        response = get_course_info(rest_client, STUDENT_ORG_NAME_SHORT, COURSE_ID)
 
         assert response.status_code == HTTP_OK
         result = response.json()["_result"]
         assert result["status_code"] == HTTP_BAD_REQUEST
 
-        print(f"\n[잘못된 org: {QATRACK}] 응답: {response.status_code}")
+        print(f"\n[잘못된 org: {STUDENT_ORG_NAME_SHORT}] 응답: {response.status_code}")
 
     # 과목 소개 조회 - 존재하지 않는 org
     def test_educator_get_course_info_invalid_org(self, rest_client):
