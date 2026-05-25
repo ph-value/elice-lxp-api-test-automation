@@ -76,11 +76,38 @@ def wait_for_course_attached_task(classroom_client):
     return _wait_for_course_attached_task
 
 
+@pytest.fixture
+def cleanup_classroom_courses(classroom_client, educator_classroom_id, get_classroom_courses):
+    """테스트 중 생성된 클래스룸 과목을 teardown 단계에서 삭제한다."""
+    created_course_ids = []
+
+    def _register_course_for_cleanup(course_id):
+        created_course_ids.append(course_id)
+
+    yield _register_course_for_cleanup
+
+    for course_id in created_course_ids:
+        delete_course_path = f"/classroom/{educator_classroom_id}/course/{course_id}"
+        delete_response = classroom_client.delete(delete_course_path, headers={ORG_NAME_SHORT: ORG_NAME_SHORT_QAPROJECT})
+        assert delete_response.status_code in [200, 204], (
+            f"생성된 과목 삭제에 실패했습니다. course_id={course_id}, "
+            f"상태 코드: {delete_response.status_code}"
+        )
+
+        remaining_courses = get_classroom_courses()
+        remaining_course_ids = {course.get("course_id") for course in remaining_courses}
+        assert course_id not in remaining_course_ids, f"삭제된 과목이 목록에 남아 있습니다. course_id={course_id}"
+        print("")
+        print(f"Deleted Course ID: {course_id}")
+
+
+# 교육자가 과목을 추가한 뒤 생성된 과목을 식별하고 teardown 대상으로 등록하는 시나리오이다.
 def test_add_course_to_classroom_properly(
     classroom_client,
     educator_classroom_id,
     get_classroom_courses,
     wait_for_course_attached_task,
+    cleanup_classroom_courses,
 ):
     """ [Positive] 교육자가 학습 과목 목록에서 [과목 추가] 옵션을 통해 'test' 템플릿 과목을 새로 추가하는 시나리오"""
     
@@ -101,10 +128,10 @@ def test_add_course_to_classroom_properly(
     task_id = task_data.get("task_id")
     assert task_id, f"작업 ID가 응답에 없습니다. 응답 본문: {task_data}"
 
-    # 3. 비동기 과목 추가 작업 완료 확인 (GET polling)
+    # 3. [Assert] 비동기 과목 추가 작업 완료 확인 (GET polling)
     wait_for_course_attached_task(task_id)
     
-    # 4. 생성된 과목 목록 확인 (GET)
+    # 4. [Assert] 생성된 과목 목록 확인 및 신규 과목 식별 (GET)
     courses = get_classroom_courses()
     after_course_ids = {course.get("course_id") for course in courses}
     created_course_ids = after_course_ids - before_course_ids
@@ -120,10 +147,11 @@ def test_add_course_to_classroom_properly(
         f"teardown 대상 식별을 위해 새로 생성된 과목은 1개여야 합니다. 생성된 과목 ID 목록: {created_course_ids}"
     )
 
+    # 5. [Assert] 새로 생성된 과목을 teardown 대상으로 등록
     new_course = created_courses[0]
-    new_course_id = new_course.get("course_id")
-    new_course_title = new_course.get("title") or new_course.get("name") or "Unknown"
+    created_course_id = new_course.get("course_id")
+    cleanup_classroom_courses(created_course_id)
     
-    # 비즈니스 포맷 로그 출력
+    # 6. [Report] 과목 추가 결과 로그 출력
     print("\n[INFO] Course Creation Test Result")
-    print(f"Created Course ID: {new_course_id}")
+    print(f"Created Course ID: {created_course_id}")
