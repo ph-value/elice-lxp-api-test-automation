@@ -47,6 +47,14 @@ class ApiClient:
     ) -> requests.Response:
         return self.request("POST", path, params=params, data=data, json=json, headers=headers)
 
+    def delete(
+        self,
+        path: str,
+        params: dict[str, Any] | None = None,
+        headers: dict[str, str] | None = None,
+    ) -> requests.Response:
+        return self.request("DELETE", path, params=params, headers=headers)
+
     def request(
         self,
         method: str,
