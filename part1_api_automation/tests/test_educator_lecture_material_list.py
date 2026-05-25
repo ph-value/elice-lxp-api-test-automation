@@ -1,7 +1,7 @@
 import os
 import pytest
 from part1_api_automation.conftest import api_timeout, auth_sessionkey, rest_api_base_url
-from part1_api_automation.constants import EDUCATOR_ORG_NAME_SHORT, HTTP_OK, ORG_NAME_SHORT
+from part1_api_automation.constants import EDUCATOR_ORG_NAME_SHORT, HTTP_OK, HEADER_ORG_NAME_SHORT
 from part1_api_automation.utils.api_client import ApiClient
 
 # 데이터와 로직을 분리하기 위한 테스트 데이터 정의
@@ -27,7 +27,7 @@ def test_get_algorithm_lecture_material_list(course_client, target_org, lecture_
 
     response = course_client.get(
          headers={
-            ORG_NAME_SHORT: target_org,
+            HEADER_ORG_NAME_SHORT: target_org,
         },
         path="/lecture_page",
         params=lecture_params)

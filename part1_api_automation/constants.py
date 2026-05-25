@@ -13,7 +13,7 @@ DATE_START = "date_start"
 DATE_END = "date_end"
 
 # Header keys
-ORG_NAME_SHORT = "x-elice-org-name-short"
+HEADER_ORG_NAME_SHORT = "x-elice-org-name-short"
 CONTENT_TYPE = "Content-Type"
 
 # Header values

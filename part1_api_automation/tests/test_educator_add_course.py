@@ -1,7 +1,7 @@
 import pytest
 import time
 
-from part1_api_automation.constants import EDUCATOR_ORG_NAME_SHORT, HTTP_OK, ORG_NAME_SHORT
+from part1_api_automation.constants import EDUCATOR_ORG_NAME_SHORT, HTTP_OK, HEADER_ORG_NAME_SHORT
 
 # 테스트 설정 및 하드코딩 데이터 상수화
 TARGET_COURSE_ID = 769163
@@ -55,7 +55,7 @@ def wait_for_course_attached_task(classroom_client):
         while time.time() < deadline:
             path = f"/task/{task_id}"
             response = classroom_client.get(path=path, headers={
-            ORG_NAME_SHORT: EDUCATOR_ORG_NAME_SHORT})
+            HEADER_ORG_NAME_SHORT: EDUCATOR_ORG_NAME_SHORT})
             assert response.status_code == HTTP_OK, f"과목 추가 작업 상태 조회에 실패했습니다. 상태 코드: {response.status_code}"
 
             last_task_data = response.json()
@@ -87,7 +87,7 @@ def cleanup_classroom_courses(classroom_client, educator_classroom_id, get_class
 
     for course_id in created_course_ids:
         delete_course_path = f"/classroom/{educator_classroom_id}/course/{course_id}"
-        delete_response = classroom_client.delete(delete_course_path, headers={ORG_NAME_SHORT: EDUCATOR_ORG_NAME_SHORT})
+        delete_response = classroom_client.delete(delete_course_path, headers={HEADER_ORG_NAME_SHORT: EDUCATOR_ORG_NAME_SHORT})
         assert delete_response.status_code in [200, 204], (
             f"생성된 과목 삭제에 실패했습니다. course_id={course_id}, "
             f"상태 코드: {delete_response.status_code}"
@@ -119,7 +119,7 @@ def test_add_course_to_classroom_properly(
     
     # 2. [Act] 비동기 과목 추가 (POST)
     payload = {"original_course_ids": [TARGET_COURSE_ID]}
-    response = classroom_client.post(create_course_post_url, json=payload, headers={ORG_NAME_SHORT: EDUCATOR_ORG_NAME_SHORT})
+    response = classroom_client.post(create_course_post_url, json=payload, headers={HEADER_ORG_NAME_SHORT: EDUCATOR_ORG_NAME_SHORT})
     
     assert response.status_code in [200, 201], f"과목 추가 요청에 실패했습니다. 상태 코드: {response.status_code}"
 
