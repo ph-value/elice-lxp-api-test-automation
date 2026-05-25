@@ -8,6 +8,10 @@ from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
 from pytest_metadata.plugin import metadata_key
 
+from part1_api_automation.constants import (
+    CLASSROOM_API_BASE_URL,
+    REST_API_BASE_URL,
+)
 from part1_api_automation.utils.api_client import ApiClient
 
 
@@ -36,8 +40,8 @@ def configure_report_metadata(config) -> None:
     metadata = config.stash[metadata_key]
     metadata["Project"] = "elice-lxp-api-test-automation"
     metadata["Test Type"] = "API"
-    metadata["Base URL Classroom"] = os.getenv("BASE_URL_CLASSROOM", "")
-    metadata["Base URL REST"] = os.getenv("BASE_URL_REST", "")
+    metadata["Base URL Classroom"] = CLASSROOM_API_BASE_URL
+    metadata["Base URL REST"] = REST_API_BASE_URL
     metadata["Org"] = os.getenv("ELICE_ORG_NAME_SHORT", "")
 
 
