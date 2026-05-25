@@ -2,31 +2,23 @@ import pytest
 import time
 
 # 테스트 설정 및 하드코딩 데이터 상수화
-BASE_URL = "https://api-classroom.elice.io"
 ORG_NAME_SHORT = "qaproject"
 TARGET_COURSE_ID = 769163
 POLLING_INTERVAL = 10
 
 
 # 팀장님이 전달해주신 캡처 양식 그대로 마커 적용
-@pytest.mark.positive(reason="교육자 새 과목 추가 코드 작성(동작 가능)")
+# @pytest.mark.positive(reason="교육자 새 과목 추가 코드 작성(동작 가능)")
 def test_add_course_to_classroom_properly(classroom_client, educator_classroom_id):
-    """ [Positive] 교육자가 학습 과목 목록에서 [과목 추가] 옵션을 통해 ‘test’ 템플릿 과목을 새로 추가하는 시나리오이다."""
+    """ [Positive] 교육자가 학습 과목 목록에서 [과목 추가] 옵션을 통해 'test' 템플릿 과목을 새로 추가하는 시나리오이다."""
     
     # URL 및 헤더 정의
-    post_url = f"{BASE_URL}/v2/classroom/{educator_classroom_id}/course/bulk"
-    get_url = f"{BASE_URL}/classroom/{educator_classroom_id}/course"
-    
-    # 필수 헤더 병합
-    headers = {
-        "Authorization": classroom_client.session.headers.get("Authorization"),
-        "Content-Type": "application/json",
-        "x-elice-org-name-short": ORG_NAME_SHORT
-    }
+    post_url = f"/v2/classroom/{educator_classroom_id}/course/bulk"
+    get_url = f"/classroom/{educator_classroom_id}/course"
     
     # 1. 비동기 과목 일괄 추가 (POST)
     payload = {"original_course_ids": [TARGET_COURSE_ID]}
-    response = classroom_client.session.post(post_url, json=payload, headers=headers)
+    response = classroom_client.post(post_url, json=payload)
     
     assert response.status_code in [200, 201], f"Failed to request course creation. Status code: {response.status_code}"
     
@@ -35,7 +27,7 @@ def test_add_course_to_classroom_properly(classroom_client, educator_classroom_i
     
     # 2. 생성된 과목 목록 확인 (GET)
     params = {"skip": 0, "count": 100}
-    get_response = classroom_client.session.get(get_url, headers=headers, params=params)
+    get_response = classroom_client.get(get_url, params=params)
     assert get_response.json() is not None, "Failed to fetch course list."
     
     # 3. 데이터 검증 및 결과 추출
