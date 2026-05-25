@@ -16,16 +16,7 @@ load_dotenv(ENV_PATH)
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
-from part1_api_automation.constants import (
-    ACCOUNT_API_BASE_URL,
-    CLASSROOM_API_BASE_URL,
-    CONTENT_TYPE,
-    COURSE_API_BASE_URL,
-    DASHBOARD_API_BASE_URL,
-    HTTP_OK,
-    REST_API_BASE_URL,
-    ACCOUNT_ME_PATH,
-)
+from part1_api_automation.constants import ACCOUNT_API_BASE_URL, CONTENT_TYPE, HTTP_OK
 from part1_api_automation.utils.api_client import ApiClient
 from part1_api_automation.utils.pytest_html_report import (
     add_report_extras,
@@ -35,6 +26,9 @@ from part1_api_automation.utils.pytest_html_report import (
 
 
 hide_capture_output = False
+
+ACCOUNT_ME_PATH = "/account/me"
+
 
 # pytest-html 리포트 메타데이터와 출력 옵션을 설정합니다.
 def pytest_configure(config):
@@ -78,22 +72,22 @@ def _get_required_env(*env_names: str) -> str:
 
 @pytest.fixture(scope="session")
 def classroom_api_base_url():
-    return CLASSROOM_API_BASE_URL
+    return _get_required_env("BASE_URL_CLASSROOM")
 
 
 @pytest.fixture(scope="session")
 def rest_api_base_url():
-    return REST_API_BASE_URL
+    return _get_required_env("BASE_URL_REST")
 
 
 @pytest.fixture(scope="session")
 def course_api_base_url():
-    return COURSE_API_BASE_URL
+    return _get_required_env("BASE_URL_COURSE")
 
 
 @pytest.fixture(scope="session")
 def dashboard_api_base_url():
-    return DASHBOARD_API_BASE_URL
+    return _get_required_env("BASE_URL_DASHBOARD")
 
 
 @pytest.fixture(scope="session")
