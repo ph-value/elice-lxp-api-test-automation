@@ -18,6 +18,7 @@ CONTENT_TYPE = "Content-Type"
 
 # Header values
 STUDENT_ORG_NAME_SHORT = "qatrack"
+EDUCATOR_ORG_NAME_SHORT = "qaproject"
 
 # Status codes
 HTTP_OK = 200

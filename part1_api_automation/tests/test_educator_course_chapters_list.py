@@ -1,6 +1,6 @@
 import pytest
 import os
-from part1_api_automation.constants import HTTP_OK
+from part1_api_automation.constants import EDUCATOR_ORG_NAME_SHORT, HTTP_OK
 
 COURSE_ID = 776181
 EXPECTED_CHAPTERS = [
@@ -22,7 +22,7 @@ def test_get_educator_course_chapters_list(course_client, educator_classroom_id)
     # 2. 교육자 권한 검증을 위한 커스텀 헤더 정의
     custom_headers = {
         "X-Elice-Classroom-Id": str(educator_classroom_id),
-        "X-Elice-Org-Name-Short": "qaproject"
+        "X-Elice-Org-Name-Short": EDUCATOR_ORG_NAME_SHORT
     }
     
     # 3. 요청 수행

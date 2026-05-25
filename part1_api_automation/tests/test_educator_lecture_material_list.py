@@ -1,7 +1,7 @@
 import os
 import pytest
 from part1_api_automation.conftest import api_timeout, auth_sessionkey, rest_api_base_url
-from part1_api_automation.constants import HTTP_OK, ORG_NAME_SHORT
+from part1_api_automation.constants import EDUCATOR_ORG_NAME_SHORT, HTTP_OK, ORG_NAME_SHORT
 from part1_api_automation.utils.api_client import ApiClient
 
 # 데이터와 로직을 분리하기 위한 테스트 데이터 정의
@@ -9,7 +9,7 @@ from part1_api_automation.utils.api_client import ApiClient
     "target_org, lecture_params, expected_titles",
     [
         (
-            "qaproject",
+            EDUCATOR_ORG_NAME_SHORT,
             {
                 "filter_lecture_id": 6729648,
                 "skip": 0,

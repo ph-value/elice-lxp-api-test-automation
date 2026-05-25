@@ -1,6 +1,6 @@
 import json
 import pytest
-from part1_api_automation.constants import HTTP_OK
+from part1_api_automation.constants import EDUCATOR_ORG_NAME_SHORT, HTTP_OK
 
 MATERIAL_EXERCISE_ID = 55219244
 EXPECTED_TITLE = "세 버섯 정렬하기"
@@ -16,7 +16,7 @@ def test_get_educator_lecture_detail(rest_client):
     params = {
         "material_exercise_id": MATERIAL_EXERCISE_ID
     }
-    path = "/org/qaproject/material_exercise/get/"
+    path = f"/org/{EDUCATOR_ORG_NAME_SHORT}/material_exercise/get/"
     
     # 2. API 요청 실행
     response = rest_client.get(path=path, params=params)

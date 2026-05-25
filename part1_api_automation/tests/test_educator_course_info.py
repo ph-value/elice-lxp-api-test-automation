@@ -6,7 +6,6 @@ from utils.api_course import get_course_info
  
 COURSE_ID = 776194
 INVALID_COURSE_ID = 99999999
-EDUCATOR_ORG = "qaproject"
 INVALID_ORG = "invalidorg"
  
 # [교육자] 과목 소개 조회 - GET /org/{org}/course/get/
@@ -19,7 +18,7 @@ class TestEducatorGetCourseInfoPositive:
         [Positive] 교육자 권한으로 과목 소개 조회 API를 호출한다.
         유효한 course_id 전달했을 때 200 OK와 과목 소개 데이터가 반환되는지 검증한다.
         """
-        response = get_course_info(rest_client, EDUCATOR_ORG, COURSE_ID)
+        response = get_course_info(rest_client, EDUCATOR_ORG_NAME_SHORT, COURSE_ID)
  
         assert response.status_code == HTTP_OK
         assert response.headers[CONTENT_TYPE].startswith("application/json")
@@ -62,7 +61,7 @@ class TestEducatorGetCourseInfoNegative:
         [Negative] 존재하지 않는 course_id로 과목 소개 조회 API를 호출한다.
         HTTP 200이나 응답 바디 _result.status_code가 400인지 검증한다.
         """
-        response = get_course_info(rest_client, EDUCATOR_ORG, INVALID_COURSE_ID)
+        response = get_course_info(rest_client, EDUCATOR_ORG_NAME_SHORT, INVALID_COURSE_ID)
  
         assert response.status_code == HTTP_OK
         result = response.json()["_result"]
@@ -77,7 +76,7 @@ class TestEducatorGetCourseInfoNegative:
         [Negative] course_id를 누락하고 과목 소개 조회 API를 호출한다.
         HTTP 200이나 응답 바디 _result.status_code가 400인지 검증한다.
         """
-        response = rest_client.get(f"/org/{EDUCATOR_ORG}/course/get/")
+        response = rest_client.get(f"/org/{EDUCATOR_ORG_NAME_SHORT}/course/get/")
  
         assert response.status_code == HTTP_OK
         result = response.json()["_result"]
