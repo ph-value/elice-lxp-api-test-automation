@@ -16,7 +16,7 @@ load_dotenv(ENV_PATH)
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
-from part1_api_automation.constants import ACCOUNT_API_BASE_URL, CONTENT_TYPE, HTTP_OK, ACCOUNT_ME_PATH
+from part1_api_automation.constants import ACCOUNT_API_BASE_URL, CONTENT_TYPE, HTTP_OK, ACCOUNT_ME_PATH, STUDENT_ORG_NAME_SHORT
 from part1_api_automation.utils.api_client import ApiClient
 from part1_api_automation.utils.pytest_html_report import (
     add_report_extras,
@@ -108,7 +108,7 @@ def login_password():
 
 @pytest.fixture(scope="session")
 def org_name_short():
-    return _get_required_env("ELICE_ORG_NAME_SHORT")
+    return STUDENT_ORG_NAME_SHORT
 
 
 @pytest.fixture(scope="session")
