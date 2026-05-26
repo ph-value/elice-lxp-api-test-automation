@@ -46,3 +46,23 @@ def save_processed(df, filename):
     path = output_dir / filename
     df.to_csv(path, index=False)
     print(f"저장 완료: {path}")
+    
+    
+def clean_raw(df2_xml, df3_xlsx):
+    # 3팀 label 통일
+    label_map = {
+        "Auth - Login":    "Auth",
+        "API 1 - 과목 정보": "1. 과목 정보",
+        "API 2 - 시험 입장": "2. 시험 입장",
+        "API 3 - 시험 시작": "3. 시험 시작",
+        "API 4 - 시험 제출": "4. 시험 제출",
+        "API 5 - 재응시":   "5. 재응시",
+    }
+    df3_xlsx["label"] = df3_xlsx["label"].map(label_map).fillna(df3_xlsx["label"])
+
+    # 팀 구분 컬럼 추가 후 병합
+    df2_xml["team"]  = "2팀"
+    df3_xlsx["team"] = "3팀"
+
+    merged_raw = pd.concat([df2_xml, df3_xlsx], ignore_index=True)
+    return merged_raw
