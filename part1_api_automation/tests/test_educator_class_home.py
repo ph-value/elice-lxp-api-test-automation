@@ -88,7 +88,7 @@ class TestEducatorClassHomeHistogram:
     """클래스 홈-대시보드-클래스 학습현황(그래프) API 테스트"""
 
     PATH = "/histogram"
-    
+
     @pytest.mark.parametrize("stats_type", DASHBOARD_HISTOGRAM_STATS_TYPES)
     def test_positive(
         self,
@@ -120,3 +120,31 @@ class TestEducatorClassHomeHistogram:
         if isinstance(data, list):
             for histogram in data:
                 assert isinstance(histogram, dict), "히스토그램 데이터가 dict 형식이 아닙니다."
+
+
+class TestEducatorClassHomeHistogramPermission:
+    """권한 검증 - 클래스 학습현황 그래프 조회 접근 제어"""
+
+    PATH = "/histogram"
+
+    @pytest.mark.parametrize("stats_type", DASHBOARD_HISTOGRAM_STATS_TYPES)
+    def test_forbidden_as_student(
+        self,
+        dashboard_client: ApiClient,
+        classroom_id: str,
+        stats_type: str,
+    ):
+        """
+        [Permission] 학습자 classroom_id로 클래스 학습현황 그래프 API를 호출한다.
+        학습자 클래스에 요청했을 때 403 Forbidden이 반환되는지 검증한다.
+        """
+        params = {
+            CLASSROOM_ID: classroom_id,
+            "stats_type": stats_type,
+        }
+
+        response = dashboard_client.get(self.PATH, params=params)
+
+        print(f"\n[학습자 권한] 응답: {response.status_code}")
+
+        assert response.status_code == HTTP_FORBIDDEN
