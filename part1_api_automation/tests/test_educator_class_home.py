@@ -43,6 +43,31 @@ class TestEducatorClassHomeCourseCount:
         assert data >= 0, "과목 수는 0 이상이어야 합니다."
 
 
+class TestEducatorClassHomeCourseCountPermission:
+    """권한 검증 - 학습 과목 수 조회 접근 제어"""
+
+    PATH = "/course/count"
+
+    def test_forbidden_as_student(
+        self,
+        dashboard_client: ApiClient,
+        classroom_id: str,
+    ):
+        """
+        [Permission] 학습자 classroom_id로 클래스 홈 대시보드의 학습 과목 수 API를 호출한다.
+        학습자 클래스에 요청했을 때 403 Forbidden이 반환되는지 검증한다.
+        """
+        params = {
+            CLASSROOM_ID: classroom_id,
+        }
+
+        response = dashboard_client.get(self.PATH, params=params)
+
+        print(f"\n[학습자 권한] 응답: {response.status_code}")
+
+        assert response.status_code == HTTP_FORBIDDEN
+
+
 class TestEducatorClassHomeCourse:
     """클래스 홈-대시보드-학습 과목 API 테스트"""
 
