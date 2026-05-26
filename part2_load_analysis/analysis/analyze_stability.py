@@ -16,17 +16,36 @@ def save_figure(filename):
     print(f"저장 완료: {path}")
 
 def plot_stddev(merged_summary):
+    import numpy as np
+    
     fig, axes = plt.subplots(1, 2, figsize=(14, 5))
+    LABELS = ['Auth', '1. 과목 정보', '2. 시험 입장', '3. 시험 시작', '4. 시험 제출', '5. 재응시']
+    USERS = [10, 30, 50, 70, 100]
 
     for ax, (team, group) in zip(axes, merged_summary.groupby("team")):
-        for label, api_group in group.groupby("Label"):
-            api_group = api_group.sort_values("users")
-            ax.plot(api_group["users"], api_group["Std. Dev."], marker="o", label=label)
+        matrix = []
+        for label in LABELS:
+            row = []
+            for u in USERS:
+                val = group[(group["Label"]==label) & (group["users"]==u)]["Std. Dev."]
+                row.append(float(val.values[0]) if len(val) else np.nan)
+            matrix.append(row)
+        matrix = np.array(matrix)
 
-        ax.set_title(f"{team} - API별 Std.Dev 추이")
-        ax.set_xlabel("동시 사용자 수 (명)")
-        ax.set_ylabel("표준편차 (ms)")
-        ax.legend(fontsize=8)
+        im = ax.imshow(matrix, cmap="YlOrRd", aspect="auto")
+        ax.set_xticks(range(len(USERS)))
+        ax.set_xticklabels([f"{u}명" for u in USERS])
+        ax.set_yticks(range(len(LABELS)))
+        ax.set_yticklabels(LABELS)
+        ax.set_title(f"{team} - API별 Std.Dev 히트맵")
+
+        for i in range(len(LABELS)):
+            for j in range(len(USERS)):
+                if not np.isnan(matrix[i][j]):
+                    ax.text(j, i, f"{matrix[i][j]:.1f}", ha="center", va="center",
+                            fontsize=9, color="white" if matrix[i][j] > 40 else "black")
+
+        plt.colorbar(im, ax=ax, label="표준편차 (ms)")
 
     plt.tight_layout()
     save_figure("stddev.png")
