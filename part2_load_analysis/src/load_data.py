@@ -1,15 +1,14 @@
 import pandas as pd
 import xml.etree.ElementTree as ET
-from pathlib import Path
 
-BASE_DIR = Path(__file__).parent.parent  # src/ → part2_load_analysis/
+from .paths import TEAM2_DATA_DIR, TEAM3_DATA_DIR
 
 def load_team2_csv():
     user_counts = [10, 30, 50, 70, 100]
     dfs = []
 
     for users in user_counts:
-        path = BASE_DIR / "data" / "team2_results" / f"test{users}_result.csv"
+        path = TEAM2_DATA_DIR / f"test{users}_result.csv"
         df = pd.read_csv(path)
         df["users"] = users
         dfs.append(df)
@@ -22,7 +21,7 @@ def load_team3_csv():
     dfs = []
 
     for users in user_counts:
-        path = BASE_DIR / "data" / "team3_results" / f"summary{users}_data.csv"
+        path = TEAM3_DATA_DIR / f"summary{users}_data.csv"
         df = pd.read_csv(path)
         df["users"] = users
         dfs.append(df)
@@ -34,7 +33,7 @@ def load_team2_xml():
     dfs = []
 
     for users in user_counts:
-        path = BASE_DIR / "data" / "team2_results" / f"result{users}.xml"
+        path = TEAM2_DATA_DIR / f"result{users}.xml"
         tree = ET.parse(path)
         root = tree.getroot()
 
@@ -62,7 +61,7 @@ def load_team3_xlsx():
     dfs = []
 
     for users in user_counts:
-        path = BASE_DIR / "data" / "team3_results" / f"test{users}.xlsx"
+        path = TEAM3_DATA_DIR / f"test{users}.xlsx"
         df = pd.read_excel(path)
 
         # 필요한 컬럼만 추리고 이름 통일

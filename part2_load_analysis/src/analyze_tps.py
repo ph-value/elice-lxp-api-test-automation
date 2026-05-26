@@ -1,10 +1,21 @@
 # analyze_tps.py
 # TPS 분석 및 시각화
-import pandas as pd
+import matplotlib
+
+matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+
+from .paths import OUTPUT_DIR
 
 plt.rcParams['font.family'] = 'Malgun Gothic'
 plt.rcParams['axes.unicode_minus'] = False
+
+
+def save_figure(filename):
+    OUTPUT_DIR.mkdir(exist_ok=True)
+    path = OUTPUT_DIR / filename
+    plt.savefig(path, dpi=150)
+    print(f"저장 완료: {path}")
 
 def plot_tps(merged_summary):
     fig, ax = plt.subplots(figsize=(8, 5))
@@ -20,9 +31,8 @@ def plot_tps(merged_summary):
     ax.legend()
 
     plt.tight_layout()
-    plt.savefig("output/tps_trend.png", dpi=150)
+    save_figure("tps_trend.png")
     plt.close()
-    print("저장 완료: output/tps_trend.png")
     
 def plot_tps_linearity(merged_summary):
     fig, ax = plt.subplots(figsize=(8, 5))
@@ -45,9 +55,8 @@ def plot_tps_linearity(merged_summary):
     ax.legend()
 
     plt.tight_layout()
-    plt.savefig("output/tps_linearity.png", dpi=150)
+    save_figure("tps_linearity.png")
     plt.close()
-    print("저장 완료: output/tps_linearity.png")
     
 def plot_tps_efficiency(merged_summary):
     fig, ax = plt.subplots(figsize=(8, 5))
@@ -82,6 +91,5 @@ def plot_tps_efficiency(merged_summary):
     ax.legend()
 
     plt.tight_layout()
-    plt.savefig("output/tps_efficiency.png", dpi=150)
+    save_figure("tps_efficiency.png")
     plt.close()
-    print("저장 완료: output/tps_efficiency.png")

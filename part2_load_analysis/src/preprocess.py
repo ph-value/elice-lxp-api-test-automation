@@ -1,5 +1,6 @@
 import pandas as pd
-from pathlib import Path
+
+from .paths import OUTPUT_DIR
 
 def clean_team2(df):
     # 1. Label에서 "Thread Group:" 제거
@@ -40,10 +41,9 @@ def merge_teams(df2_api, df3_api):
     return merged
 
 def save_processed(df, filename):
-    output_dir = Path(__file__).parent.parent / "output"
-    output_dir.mkdir(exist_ok=True)
+    OUTPUT_DIR.mkdir(exist_ok=True)
 
-    path = output_dir / filename
+    path = OUTPUT_DIR / filename
     df.to_csv(path, index=False)
     print(f"저장 완료: {path}")
     

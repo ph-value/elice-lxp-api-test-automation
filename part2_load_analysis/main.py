@@ -1,5 +1,16 @@
-from src.load_data import *
-from src.preprocess import *
+from part2_load_analysis.src.load_data import (
+    load_team2_csv,
+    load_team2_xml,
+    load_team3_csv,
+    load_team3_xlsx,
+)
+from part2_load_analysis.src.preprocess import (
+    clean_raw,
+    clean_team2,
+    clean_team3,
+    merge_teams,
+    save_processed,
+)
 
 #요약 데이터 (CSV)
 df2 = load_team2_csv()
