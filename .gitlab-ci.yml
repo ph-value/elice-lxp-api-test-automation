@@ -39,3 +39,15 @@ pytest_part1_api_automation:
       changes:
         - part1_api_automation/**/*
     - if: '$CI_PIPELINE_SOURCE == "web"'
+
+skip_part1_api_automation:
+  stage: test
+  image: alpine:3.20
+  script:
+    - echo "part1_api_automation 변경 사항이 없어 테스트를 건너뜁니다."
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "dev"'
+      changes:
+        - part1_api_automation/**/*
+      when: never
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "dev"'
