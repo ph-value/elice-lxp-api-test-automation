@@ -1,5 +1,4 @@
 import pytest
-import os
 from part1_api_automation.constants import (
     EDUCATOR_ORG_NAME_SHORT, 
     CONTENT_TYPE, 
@@ -16,7 +15,7 @@ EXPECTED_CHAPTERS = [
 
 @pytest.fixture
 def target_course_id():
-    """정상/예외 시나리오 전반에서 기존 상수를 유연하게 계승 및 유지하기 위한 공용 픽스처"""
+    """정상/예외 시나리오 전반에서 기존 기본 과목 ID(DEFAULT_COURSE_ID)를 일관되게 주입하기 위한 공용 픽스처"""
     return DEFAULT_COURSE_ID
 
 
@@ -67,14 +66,18 @@ class TestEducatorCourseChaptersList:
 
         print(f"\n데이터 조회 성공! 첫 번째 단원명: {chapters[0].get('title')}")
 
-    def test_get_chapters_missing_skip_and_count(self, course_client, educator_classroom_id, target_course_id):
-        """[Negative] 1번: 필수 파라미터인 skip 값과 count 값을 각각 생략했을 때 422 에러 및 missing 메시지 검증"""
-        # skip과 count를 고의로 누락
+    @pytest.mark.parametrize("missing_param", ["skip", "count"])
+    def test_get_chapters_missing_skip_and_count(self, course_client, educator_classroom_id, target_course_id, missing_param):
+        """[Negative] 1번: 필수 파라미터인 skip과 count를 각각 하나씩 독립 누락시켰을 때 422 에러 및 사유 본문 검증"""
+        
         params = {
             "filter_is_opened": "true",
             "filter_depth": 1,
+            "skip": 0,
+            "count": 40,
             "elice_course_id": target_course_id
         }
+        params.pop(missing_param)
         
         custom_headers = {
             "X-Elice-Classroom-Id": str(educator_classroom_id),
@@ -84,19 +87,19 @@ class TestEducatorCourseChaptersList:
         response = course_client.get(path="/lecture", params=params, headers=custom_headers)
 
         # 공용 글로벌 상수 적용하여 422 에러 검증
-        assert response.status_code == HTTP_UNPROCESSABLE_ENTITY, f"skip/count 누락 시 422 에러가 발생해야 합니다. 상태코드: {response.status_code}"
+        assert response.status_code == HTTP_UNPROCESSABLE_ENTITY, f"{missing_param} 누락 시 422 에러가 발생해야 합니다. 상태코드: {response.status_code}"
         assert response.headers[CONTENT_TYPE].startswith("application/json"), "응답 데이터 포맷이 JSON이 아닙니다."
 
         response_text = response.text
         assert "missing" in response_text.lower() or "field required" in response_text.lower(), \
             f"응답 본문에 필수 필드 누락 사유(missing)가 표시되지 않았습니다: {response_text}"
 
-        print(f"\n[INFO] 1번 검증 완료. 응답 내용: {response_text}")
+        print(f"\n[INFO] 1번 검증 완료 ({missing_param} 개별 생략 대응). 응답 내용: {response_text}")
 
     def test_get_chapters_invalid_filter_is_opened(self, course_client, educator_classroom_id, target_course_id):
         """[Negative] 2번: filter_is_opened 값에 'false' 주입 시 서버가 불리언 파싱하여 200 OK와 함께 결과를 정상 표시하는지 검증"""
         params = {
-            "filter_is_opened": "false",  # 문자열 포맷 예외 주입
+            "filter_is_opened": "false",  
             "filter_depth": 1,
             "skip": 0,
             "count": 40,
@@ -136,7 +139,7 @@ class TestEducatorCourseChaptersList:
         assert response.status_code == HTTP_UNPROCESSABLE_ENTITY, f"filter_depth=0 입력 시 422 에러가 발생해야 합니다. 상태코드: {response.status_code}"
         
         response_text = response.text
-        assert "greater than or equal to 1" in response_text.lower() or "filter_depth" in response_text.lower(), \
+        assert "greater than or equal to 1" in response_text.lower() or "filter_depth" in response_text.lower() or "greater_than_equal" in response_text.lower(), \
             f"응답 본문에 최소 경계선(1 이상) 규격 안내 에러가 누락되었습니다: {response_text}"
             
         print(f"\n[INFO] 3번 검증 완료. 경계선 차단막 확인: {response_text}")
