@@ -1,7 +1,5 @@
 import pytest
 import json
-import os
-# 팀장님 피드백 반영: constants.py에서 공용 상수(HTTP_OK, HTTP_UNPROCESSABLE_ENTITY, CONTENT_TYPE)를 통합 관리
 from part1_api_automation.constants import HTTP_OK, HTTP_UNPROCESSABLE_ENTITY, CONTENT_TYPE
 
 DEFAULT_COURSE_ID = "767828"
@@ -18,9 +16,8 @@ EXPECTED_CHAPTERS = [
 
 @pytest.fixture
 def target_course_id():
-    """정상/예외 시나리오에서 환경 변수 및 디폴트 값을 계승하기 위한 공용 픽스처"""
-    course_id = os.getenv("COURSE_ID")
-    return course_id if course_id else DEFAULT_COURSE_ID
+    """정상/예외 시나리오에서 고정된 기본 과목 ID(DEFAULT_COURSE_ID)를 일관되게 주입하기 위한 공용 픽스처"""
+    return DEFAULT_COURSE_ID
 
 
 class TestStudentCourseChaptersList:
@@ -68,25 +65,30 @@ class TestStudentCourseChaptersList:
             print(json.dumps(chapters[0], indent=4, ensure_ascii=False))
             print("="*50)
 
-    def test_get_chapters_missing_skip_and_count(self, course_client, target_course_id):
-        """[Negative] 1번: 필수 파라미터인 skip 값과 count 값을 각각 생략했을 때 422 에러 및 missing 메시지 검증"""
+    @pytest.mark.parametrize("missing_param", ["skip", "count"])
+    def test_get_chapters_missing_skip_and_count(self, course_client, target_course_id, missing_param):
+        """[Negative] 1번: 필수 파라미터인 skip과 count를 각각 쏙 빼고 요청했을 때 백엔드 422 validation에 걸리는지 검증"""
         params = {
             "filter_is_opened": "true",
             "filter_depth": 1,
+            "skip": 0,
+            "count": 40,
             "elice_course_id": target_course_id
         }
+        # 지정된 파라미터 1개만 확실하게 드랍
+        params.pop(missing_param)
 
         response = course_client.get(path="/lecture", params=params)
 
         # 공용 글로벌 상수 검증 적용
-        assert response.status_code == HTTP_UNPROCESSABLE_ENTITY, f"skip/count 누락 시 422 에러가 발생해야 합니다. 상태코드: {response.status_code}"
+        assert response.status_code == HTTP_UNPROCESSABLE_ENTITY, f"{missing_param} 누락 시 422 에러가 발생해야 합니다. 상태코드: {response.status_code}"
         assert response.headers[CONTENT_TYPE].startswith("application/json"), "응답 데이터 포맷이 JSON이 아닙니다."
 
         response_text = response.text
         assert "missing" in response_text.lower() or "field required" in response_text.lower(), \
             f"응답 본문에 'missing' 관련 에러 메시지가 누락되었습니다: {response_text}"
 
-        print(f"\n[INFO] 1번 검증 완료. 응답 내용: {response_text}")
+        print(f"\n[INFO] 1번 검증 완료 ({missing_param} 생략 대응). 응답 내용: {response_text}")
 
     def test_get_chapters_invalid_filter_is_opened(self, course_client, target_course_id):
         """[Negative] 2번: filter_is_opened 값에 'false' 주입 시 200 OK와 함께 정상 표시되는지 검증"""
@@ -122,7 +124,7 @@ class TestStudentCourseChaptersList:
         assert response.status_code == HTTP_UNPROCESSABLE_ENTITY, f"filter_depth=0 입력 시 422 에러가 발생해야 합니다. 상태코드: {response.status_code}"
         
         response_text = response.text
-        assert "greater than or equal to 1" in response_text.lower() or "filter_depth" in response_text.lower(), \
+        assert "greater than or equal to 1" in response_text.lower() or "filter_depth" in response_text.lower() or "greater_than_equal" in response_text.lower(), \
             f"응답 본문에 filter_depth 최소 경계선(1 이상) 안내 에러 메시지가 표시되지 않았습니다: {response_text}"
             
         print(f"\n[INFO] 3번 검증 완료. 경계선 안내 에러 확인: {response_text}")
