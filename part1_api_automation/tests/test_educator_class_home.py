@@ -240,6 +240,22 @@ class TestEducatorClassHomeHistogramNegative:
 
         assert response.status_code == HTTP_UNPROCESSABLE_ENTITY
 
+    def test_missing_classroom_id(
+        self,
+        dashboard_client: ApiClient,
+    ):
+        """
+        [Negative] classroom_id를 누락하고 클래스 학습현황 그래프 API를 호출한다.
+        필수 파라미터 classroom_id를 누락했을 때 422 Unprocessable Entity가 반환되는지 검증한다.
+        """
+        params = {
+            DASHBOARD_HISTOGRAM_STATS_TYPE: DASHBOARD_HISTOGRAM_STATS_TYPES[0],
+        }
+
+        response = dashboard_client.get(self.PATH, params=params)
+
+        assert response.status_code == HTTP_UNPROCESSABLE_ENTITY
+
 
 class TestEducatorClassHomeHistogramPermission:
     """권한 검증 - 클래스 학습현황 그래프 조회 접근 제어"""
