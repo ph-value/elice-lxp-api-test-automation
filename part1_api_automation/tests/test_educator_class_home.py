@@ -10,6 +10,10 @@ DASHBOARD_COURSE_COUNT = 3
 # 클래스 학습현황 그래프를 구성하는 두 개의 값: 평균 실습 점수, 평균 테스트 점수
 DASHBOARD_HISTOGRAM_STATS_TYPES = ("practice_score", "test_score")
 
+# 현재 세션 사용자가 소속되지 않은 권한 검증용 클래스: QA 트랙 6기
+FORBIDDEN_CLASSROOM_ID = "941745bd-a9a1-45cc-b14f-e93929f40d05"
+FORBIDDEN_CLASSROOM_NAME = "QA 트랙 6기"
+
 
 class TestEducatorClassHomeCourseCount:
     """클래스 홈-대시보드-학습 과목 수 API 테스트"""
@@ -48,22 +52,30 @@ class TestEducatorClassHomeCourseCountPermission:
 
     PATH = "/course/count"
 
-    def test_forbidden_as_student(
+    @pytest.mark.xfail(
+        reason="무권한 classroom_id로 dashboard API 조회 시 403이 기대되나 현재 200이 반환됨",
+        strict=True,
+    )
+    def test_forbidden_without_classroom_permission(
         self,
         dashboard_client: ApiClient,
-        classroom_id: str,
     ):
         """
-        [Permission] 학습자 classroom_id로 클래스 홈 대시보드의 학습 과목 수 API를 호출한다.
-        학습자 클래스에 요청했을 때 403 Forbidden이 반환되는지 검증한다.
+        [Permission] 소속되지 않은 classroom_id로 클래스 홈 대시보드의 학습 과목 수 API를 호출한다.
+        무권한 클래스에 요청했을 때 403 Forbidden이 반환되는지 검증한다.
         """
         params = {
-            CLASSROOM_ID: classroom_id,
+            CLASSROOM_ID: FORBIDDEN_CLASSROOM_ID,
         }
 
-        response = dashboard_client.get(self.PATH, params=params)
+        response = dashboard_client.get(self.PATH, headers={
+            HEADER_ORG_NAME_SHORT: EDUCATOR_ORG_NAME_SHORT,
+        }, params=params)
 
-        print(f"\n[학습자 권한] 응답: {response.status_code}")
+        print(f"\n[무권한 클래스] 요청 주소: {dashboard_client._build_url(self.PATH)}")
+        print(f"[무권한 클래스] 요청 클래스: {FORBIDDEN_CLASSROOM_NAME}")
+        print(f"[무권한 클래스] 요청 파라미터: {params}")
+        print(f"[무권한 클래스] 응답 코드: {response.status_code}")
 
         assert response.status_code == HTTP_FORBIDDEN
 
@@ -114,24 +126,30 @@ class TestEducatorClassHomeCoursePermission:
 
     PATH = "/course"
 
-    def test_forbidden_as_student(
+    @pytest.mark.xfail(
+        reason="무권한 classroom_id로 dashboard API 조회 시 403이 기대되나 현재 200이 반환됨",
+        strict=True,
+    )
+    def test_forbidden_without_classroom_permission(
         self,
         dashboard_client: ApiClient,
-        classroom_id: str,
     ):
         """
-        [Permission] 학습자 classroom_id로 클래스 홈 대시보드의 학습 과목 API를 호출한다.
-        학습자 클래스에 요청했을 때 403 Forbidden이 반환되는지 검증한다.
+        [Permission] 소속되지 않은 classroom_id로 클래스 홈 대시보드의 학습 과목 API를 호출한다.
+        무권한 클래스에 요청했을 때 403 Forbidden이 반환되는지 검증한다.
         """
         params = {
-            CLASSROOM_ID: classroom_id,
+            CLASSROOM_ID: FORBIDDEN_CLASSROOM_ID,
             OFFSET: DASHBOARD_COURSE_OFFSET,
             COUNT: DASHBOARD_COURSE_COUNT,
         }
 
         response = dashboard_client.get(self.PATH, params=params)
 
-        print(f"\n[학습자 권한] 응답: {response.status_code}")
+        print(f"\n[무권한 클래스] 요청 주소: {dashboard_client._build_url(self.PATH)}")
+        print(f"[무권한 클래스] 요청 클래스: {FORBIDDEN_CLASSROOM_NAME}")
+        print(f"[무권한 클래스] 요청 파라미터: {params}")
+        print(f"[무권한 클래스] 응답 코드: {response.status_code}")
 
         assert response.status_code == HTTP_FORBIDDEN
 
@@ -179,24 +197,30 @@ class TestEducatorClassHomeHistogramPermission:
 
     PATH = "/histogram"
 
+    @pytest.mark.xfail(
+        reason="무권한 classroom_id로 dashboard API 조회 시 403이 기대되나 현재 200이 반환됨",
+        strict=True,
+    )
     @pytest.mark.parametrize("stats_type", DASHBOARD_HISTOGRAM_STATS_TYPES)
-    def test_forbidden_as_student(
+    def test_forbidden_without_classroom_permission(
         self,
         dashboard_client: ApiClient,
-        classroom_id: str,
         stats_type: str,
     ):
         """
-        [Permission] 학습자 classroom_id로 클래스 학습현황 그래프 API를 호출한다.
-        학습자 클래스에 요청했을 때 403 Forbidden이 반환되는지 검증한다.
+        [Permission] 소속되지 않은 classroom_id로 클래스 학습현황 그래프 API를 호출한다.
+        무권한 클래스에 요청했을 때 403 Forbidden이 반환되는지 검증한다.
         """
         params = {
-            CLASSROOM_ID: classroom_id,
+            CLASSROOM_ID: FORBIDDEN_CLASSROOM_ID,
             "stats_type": stats_type,
         }
 
         response = dashboard_client.get(self.PATH, params=params)
 
-        print(f"\n[학습자 권한] 응답: {response.status_code}")
+        print(f"\n[무권한 클래스] 요청 주소: {dashboard_client._build_url(self.PATH)}")
+        print(f"[무권한 클래스] 요청 클래스: {FORBIDDEN_CLASSROOM_NAME}")
+        print(f"[무권한 클래스] 요청 파라미터: {params}")
+        print(f"[무권한 클래스] 응답 코드: {response.status_code}")
 
         assert response.status_code == HTTP_FORBIDDEN
