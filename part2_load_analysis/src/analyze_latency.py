@@ -41,7 +41,7 @@ def plot_latency_overall(merged_summary):
         avg = avg.sort_values("users")
         ax.plot(avg["users"], avg["Average"], marker="o", label=team)
 
-    ax.set_title("유저 증가에 따른 전체 평균 응답시간 추이")
+    ax.set_title("전체 평균 응답시간 추이")
     ax.set_xlabel("동시 사용자 수 (명)")
     ax.set_ylabel("평균 응답시간 (ms)")
     ax.axhline(y=1000, color="red", linestyle="--", alpha=0.7, label="기준선 (1000ms)")
