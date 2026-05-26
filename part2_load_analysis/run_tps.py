@@ -12,5 +12,7 @@ df3_api, df3_total = clean_team3(df3)
 merged_summary = merge_teams(df2_api, df3_api)
 
 plot_tps(merged_summary)
+plot_tps_linearity(merged_summary)
+plot_tps_efficiency(merged_summary)
 
 plt.show()
