@@ -5,7 +5,7 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
-from .paths import OUTPUT_DIR
+from ..src.paths import OUTPUT_DIR
 
 plt.rcParams['font.family'] = 'Malgun Gothic'
 plt.rcParams['axes.unicode_minus'] = False
@@ -71,18 +71,20 @@ def plot_tps_efficiency(merged_summary):
 
         ax.plot(tps["users"], tps["efficiency"], marker="o", label=team)
 
-        # 변곡점 표시 (효율이 가장 낮은 구간)
-        min_idx = tps["efficiency"].idxmin()
-        min_users = tps.loc[min_idx, "users"]
-        min_eff = tps.loc[min_idx, "efficiency"]
-        ax.annotate(
-            f"변곡점\n{min_users}명 ({min_eff:.1f}%)",
-            xy=(min_users, min_eff),
-            xytext=(min_users + 5, min_eff - 10),
-            arrowprops=dict(arrowstyle="->", color="red"),
-            color="red",
-            fontsize=9
-        )
+        # 변곡점 표시 (효율이 처음으로 떨어지기 시작하는 지점)
+        for i in range(1, len(tps)):
+            if tps["efficiency"].iloc[i] < tps["efficiency"].iloc[i-1]:
+                inflection_users = tps["users"].iloc[i]
+                inflection_eff = tps["efficiency"].iloc[i]
+                ax.annotate(
+                    f"변곡점\n{inflection_users}명 ({inflection_eff:.1f}%)",
+                    xy=(inflection_users, inflection_eff),
+                    xytext=(inflection_users + 5, inflection_eff - 10),
+                    arrowprops=dict(arrowstyle="->", color="red"),
+                    color="red",
+                    fontsize=9
+                )
+                break  # 첫 번째 하락 지점만 표시
 
     ax.axhline(y=80, color="red", linestyle="--", alpha=0.7, label="80% 기준선")
     ax.set_title("TPS 선형 확장 효율 (%)")

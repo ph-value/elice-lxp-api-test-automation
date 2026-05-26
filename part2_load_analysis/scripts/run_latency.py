@@ -1,4 +1,4 @@
-from part2_load_analysis.src.analyze_latency import (
+from part2_load_analysis.analysis.analyze_latency import (
     plot_latency_by_api,
     plot_latency_overall,
     plot_latency_max,
