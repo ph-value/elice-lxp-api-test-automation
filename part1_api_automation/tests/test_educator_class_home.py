@@ -8,6 +8,7 @@ DASHBOARD_COURSE_OFFSET = 0
 DASHBOARD_COURSE_COUNT = 3
 
 # 클래스 학습현황 그래프를 구성하는 두 개의 값: 평균 실습 점수, 평균 테스트 점수
+DASHBOARD_HISTOGRAM_STATS_TYPE = "stats_type"
 DASHBOARD_HISTOGRAM_STATS_TYPES = ("practice_score", "test_score")
 
 # 현재 세션 사용자가 소속되지 않은 권한 검증용 클래스: QA 트랙 6기
@@ -172,7 +173,7 @@ class TestEducatorClassHomeHistogram:
         """
         params = {
             CLASSROOM_ID: educator_classroom_id,
-            "stats_type": stats_type,
+            DASHBOARD_HISTOGRAM_STATS_TYPE: stats_type,
         }
 
         response = dashboard_client.get(self.PATH, params=params)
@@ -190,6 +191,29 @@ class TestEducatorClassHomeHistogram:
         if isinstance(data, list):
             for histogram in data:
                 assert isinstance(histogram, dict), "히스토그램 데이터가 dict 형식이 아닙니다."
+
+
+class TestEducatorClassHomeHistogramNegative:
+    """클래스 홈-대시보드-클래스 학습현황(그래프) API 네거티브 테스트"""
+
+    PATH = "/histogram"
+
+    def test_missing_stats_type(
+        self,
+        dashboard_client: ApiClient,
+        educator_classroom_id: str,
+    ):
+        """
+        [Negative] stats_type을 누락하고 클래스 학습현황 그래프 API를 호출한다.
+        필수 파라미터 stats_type을 누락했을 때 422 Unprocessable Entity가 반환되는지 검증한다.
+        """
+        params = {
+            CLASSROOM_ID: educator_classroom_id,
+        }
+
+        response = dashboard_client.get(self.PATH, params=params)
+
+        assert response.status_code == HTTP_UNPROCESSABLE_ENTITY
 
 
 class TestEducatorClassHomeHistogramPermission:
@@ -213,7 +237,7 @@ class TestEducatorClassHomeHistogramPermission:
         """
         params = {
             CLASSROOM_ID: FORBIDDEN_CLASSROOM_ID,
-            "stats_type": stats_type,
+            DASHBOARD_HISTOGRAM_STATS_TYPE: stats_type,
         }
 
         response = dashboard_client.get(self.PATH, params=params)
