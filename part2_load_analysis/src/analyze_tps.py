@@ -21,8 +21,7 @@ def plot_tps(merged_summary):
 
     plt.tight_layout()
     plt.savefig("output/tps_trend.png", dpi=150)
-    plt.show(block=False)
-    #plt.show()
+    plt.close()
     print("저장 완료: output/tps_trend.png")
     
 def plot_tps_linearity(merged_summary):
@@ -47,8 +46,7 @@ def plot_tps_linearity(merged_summary):
 
     plt.tight_layout()
     plt.savefig("output/tps_linearity.png", dpi=150)
-    plt.show(block=False)
-    #plt.show()
+    plt.close()
     print("저장 완료: output/tps_linearity.png")
     
 def plot_tps_efficiency(merged_summary):
@@ -85,5 +83,5 @@ def plot_tps_efficiency(merged_summary):
 
     plt.tight_layout()
     plt.savefig("output/tps_efficiency.png", dpi=150)
-    plt.show(block=False)
+    plt.close()
     print("저장 완료: output/tps_efficiency.png")
