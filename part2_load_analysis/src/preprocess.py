@@ -31,8 +31,8 @@ def clean_team3(df):
 
 def merge_teams(df2_api, df3_api):
     # 팀 구분 컬럼 추가
-    df2_api["team"] = "2팀"
-    df3_api["team"] = "3팀"
+    df2_api["team"] = "team2"
+    df3_api["team"] = "team3"
 
     # 하나로 합치기
     merged = pd.concat([df2_api, df3_api], ignore_index=True)
@@ -61,8 +61,8 @@ def clean_raw(df2_xml, df3_xlsx):
     df3_xlsx["label"] = df3_xlsx["label"].map(label_map).fillna(df3_xlsx["label"])
 
     # 팀 구분 컬럼 추가 후 병합
-    df2_xml["team"]  = "2팀"
-    df3_xlsx["team"] = "3팀"
+    df2_xml["team"]  = "team2"
+    df3_xlsx["team"] = "team3"
 
     merged_raw = pd.concat([df2_xml, df3_xlsx], ignore_index=True)
     return merged_raw
