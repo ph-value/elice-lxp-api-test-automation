@@ -84,6 +84,33 @@ class TestEducatorClassHomeCourse:
             assert "title" in course["course"], "course 데이터에 title이 없습니다."
 
 
+class TestEducatorClassHomeCoursePermission:
+    """권한 검증 - 학습 과목 조회 접근 제어"""
+
+    PATH = "/course"
+
+    def test_forbidden_as_student(
+        self,
+        dashboard_client: ApiClient,
+        classroom_id: str,
+    ):
+        """
+        [Permission] 학습자 classroom_id로 클래스 홈 대시보드의 학습 과목 API를 호출한다.
+        학습자 클래스에 요청했을 때 403 Forbidden이 반환되는지 검증한다.
+        """
+        params = {
+            CLASSROOM_ID: classroom_id,
+            OFFSET: DASHBOARD_COURSE_OFFSET,
+            COUNT: DASHBOARD_COURSE_COUNT,
+        }
+
+        response = dashboard_client.get(self.PATH, params=params)
+
+        print(f"\n[학습자 권한] 응답: {response.status_code}")
+
+        assert response.status_code == HTTP_FORBIDDEN
+
+
 class TestEducatorClassHomeHistogram:
     """클래스 홈-대시보드-클래스 학습현황(그래프) API 테스트"""
 
