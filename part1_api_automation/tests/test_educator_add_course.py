@@ -1,7 +1,14 @@
 import pytest
 import time
+from part1_api_automation.constants import (
+    EDUCATOR_ORG_NAME_SHORT,
+    HEADER_ORG_NAME_SHORT,
+    HTTP_FORBIDDEN,
+    HTTP_NOT_FOUND,
+    HTTP_OK,
+    ORIGINAL_COURSE_IDS,
+)
 
-from part1_api_automation.constants import EDUCATOR_ORG_NAME_SHORT, HTTP_OK, HEADER_ORG_NAME_SHORT
 
 # 테스트 설정 및 하드코딩 데이터 상수화
 TARGET_COURSE_ID = 769163
@@ -59,7 +66,6 @@ def wait_for_course_attached_task(classroom_client):
             assert response.status_code == HTTP_OK, f"과목 추가 작업 상태 조회에 실패했습니다. 상태 코드: {response.status_code}"
 
             last_task_data = response.json()
-            result = last_task_data.get("result") or {}
             task_status = last_task_data.get("status")
 
             if task_status == "completed":
@@ -100,57 +106,107 @@ def cleanup_classroom_courses(classroom_client, educator_classroom_id, get_class
         print(f"Deleted Course ID: {course_id}")
 
 
-# 교육자가 과목을 추가한 뒤 생성된 과목을 식별하고 teardown 대상으로 등록하는 시나리오이다.
-def test_add_course_to_classroom_properly(
-    classroom_client,
-    educator_classroom_id,
-    get_classroom_courses,
-    wait_for_course_attached_task,
-    cleanup_classroom_courses,
-):
-    """ [Positive] 교육자가 학습 과목 목록에서 [과목 추가] 옵션을 통해 'test' 템플릿 과목을 새로 추가하는 시나리오"""
-    
-    # URL 정의
-    create_course_post_url = f"/v2/classroom/{educator_classroom_id}/course/bulk"
+class TestEducatorCourseAction:
+    """교육자 과목 추가 및 삭제 기능의 권한 계층별 비즈니스 로직 및 침투 방어 통합 테스트 클래스"""
 
-    # 1. [Arrange] 과목 추가 전 목록 확인 (GET)
-    before_courses = get_classroom_courses()
-    before_course_ids = {course.get("course_id") for course in before_courses}
-    
-    # 2. [Act] 비동기 과목 추가 (POST)
-    payload = {"original_course_ids": [TARGET_COURSE_ID]}
-    response = classroom_client.post(create_course_post_url, json=payload, headers={HEADER_ORG_NAME_SHORT: EDUCATOR_ORG_NAME_SHORT})
-    
-    assert response.status_code in [200, 201], f"과목 추가 요청에 실패했습니다. 상태 코드: {response.status_code}"
+    def test_add_course_to_classroom_properly(
+        self,
+        classroom_client,
+        educator_classroom_id,
+        get_classroom_courses,
+        wait_for_course_attached_task,
+        cleanup_classroom_courses,
+    ):
+        """[Positive] 교육자가 학습 과목 목록에서 [과목 추가] 옵션을 통해 'test' 템플릿 과목을 새로 추가하는 시나리오"""
+        
+        create_course_post_url = f"/v2/classroom/{educator_classroom_id}/course/bulk"
 
-    task_data = response.json()
-    task_id = task_data.get("task_id")
-    assert task_id, f"작업 ID가 응답에 없습니다. 응답 본문: {task_data}"
+        before_courses = get_classroom_courses()
+        before_course_ids = {course.get("course_id") for course in before_courses}
+        
+        payload = {ORIGINAL_COURSE_IDS: [TARGET_COURSE_ID]}
+        response = classroom_client.post(create_course_post_url, json=payload, headers={HEADER_ORG_NAME_SHORT: EDUCATOR_ORG_NAME_SHORT})
+        
+        assert response.status_code in [200, 201], f"과목 추가 요청에 실패했습니다. 상태 코드: {response.status_code}"
 
-    # 3. [Assert] 비동기 과목 추가 작업 완료 확인 (GET polling)
-    wait_for_course_attached_task(task_id)
-    
-    # 4. [Assert] 생성된 과목 목록 확인 및 신규 과목 식별 (GET)
-    courses = get_classroom_courses()
-    after_course_ids = {course.get("course_id") for course in courses}
-    created_course_ids = after_course_ids - before_course_ids
-    created_courses = [
-        course
-        for course in courses
-        if course.get("course_id") in created_course_ids
-    ]
-    
-    assert len(courses) > 0, f"제목이 '{DEFAULT_COURSE_FILTER_TITLE}'인 과목 목록 클래스룸 목록이 비어 있습니다."
-    assert len(created_courses) == 1, (
-        "새로 생성된 과목을 정확히 1개로 특정할 수 없습니다. "
-        f"teardown 대상 식별을 위해 새로 생성된 과목은 1개여야 합니다. 생성된 과목 ID 목록: {created_course_ids}"
-    )
+        task_data = response.json()
+        task_id = task_data.get("task_id")
+        assert task_id, f"작업 ID가 응답에 없습니다. 응답 본문: {task_data}"
 
-    # 5. [Assert] 새로 생성된 과목을 teardown 대상으로 등록
-    new_course = created_courses[0]
-    created_course_id = new_course.get("course_id")
-    cleanup_classroom_courses(created_course_id)
-    
-    # 6. [Report] 과목 추가 결과 로그 출력
-    print("\n[INFO] Course Creation Test Result")
-    print(f"Created Course ID: {created_course_id}")
+        wait_for_course_attached_task(task_id)
+        
+        courses = get_classroom_courses()
+        after_course_ids = {course.get("course_id") for course in courses}
+        created_course_ids = after_course_ids - before_course_ids
+        created_courses = [course for course in courses if course.get("course_id") in created_course_ids]
+        
+        assert len(courses) > 0, f"제목이 '{DEFAULT_COURSE_FILTER_TITLE}'인 과목 목록 클래스룸 목록이 비어 있습니다."
+        assert len(created_courses) == 1, (
+            "새로 생성된 과목을 정확히 1개로 특정할 수 없습니다. "
+            f"teardown 대상 식별을 위해 새로 생성된 과목은 1개여야 합니다. 생성된 과목 ID 목록: {created_course_ids}"
+        )
+
+        new_course = created_courses[0]
+        created_course_id = new_course.get("course_id")
+        cleanup_classroom_courses(created_course_id)
+        
+        print("\n[INFO] Course Creation Test Result")
+        print(f"Created Course ID: {created_course_id}")
+
+    def test_add_course_forbidden_for_non_classroom_client(self, course_client, educator_classroom_id):
+        """[Permission-Add] 코스 서비스 권한(course_client)으로 클래스룸 구역 무단 접근 시 게이트웨이 엔드포인트 미존재(404) 차단 확인"""
+        create_course_post_url = f"/v2/classroom/{educator_classroom_id}/course/bulk"
+        payload = {ORIGINAL_COURSE_IDS: [TARGET_COURSE_ID]}
+
+        response = course_client.post(
+            path=create_course_post_url, 
+            json=payload, 
+            headers={HEADER_ORG_NAME_SHORT: EDUCATOR_ORG_NAME_SHORT}
+        )
+
+        # 실제 백엔드 라우팅 차단 사양(404 Not Found) 반영
+        assert response.status_code == HTTP_NOT_FOUND, \
+            f"타 서비스 클라이언트의 잘못된 엔드포인트 접근이 차단되지 않았습니다. 상태 코드: {response.status_code}"
+        print("\n[INFO] Permission 검증 성공: 타 서비스 클라이언트 진입로 원천 차단(404 Not Found).")
+
+    def test_add_course_unauthorized_without_token(self, unauth_classroom_client, educator_classroom_id):
+        """[Permission-Add] 인증 토큰 정보가 탈락된 비인가 상태로 과목 추가를 기습 요청할 경우 백엔드 방어 차단(403) 확인"""
+        create_course_post_url = f"/v2/classroom/{educator_classroom_id}/course/bulk"
+        payload = {ORIGINAL_COURSE_IDS: [TARGET_COURSE_ID]}
+
+        response = unauth_classroom_client.post(
+            path=create_course_post_url,
+            json=payload,
+            headers={HEADER_ORG_NAME_SHORT: EDUCATOR_ORG_NAME_SHORT}
+        )
+        assert response.status_code == HTTP_FORBIDDEN, \
+            f"토큰이 탈락된 비인가 유저의 과목 생성이 차단되지 않았습니다. 상태 코드: {response.status_code}"
+        print("\n[INFO] Permission 검증 성공: 토큰 누락 유저 과목 추가 시도 차단(403 Forbidden).")
+
+    def test_delete_course_forbidden_for_non_classroom_client(self, course_client, educator_classroom_id):
+        """[Permission-Delete] 코스 서비스 권한(course_client)으로 클래스룸 과목 강제 삭제 요청 시 게이트웨이 엔드포인트 미존재(404) 차단 확인"""
+        mock_course_id = 99999
+        delete_course_path = f"/classroom/{educator_classroom_id}/course/{mock_course_id}"
+
+        response = course_client.delete(
+            path=delete_course_path, 
+            headers={HEADER_ORG_NAME_SHORT: EDUCATOR_ORG_NAME_SHORT}
+        )
+
+        # 실제 백엔드 라우팅 차단 사양(404 Not Found) 반영
+        assert response.status_code == HTTP_NOT_FOUND, \
+            f"타 서비스 클라이언트의 잘못된 삭제 엔드포인트 접근이 차단되지 않았습니다. 상태 코드: {response.status_code}"
+        print("\n[INFO] Permission 검증 성공: 타 서비스 클라이언트 삭제 진입로 원천 차단(404 Not Found).")
+
+    def test_delete_course_unauthorized_without_token(self, unauth_classroom_client, educator_classroom_id):
+        """[Permission-Delete] 인증 정보가 전무한 외부 비인가 사용자가 과목 강제 삭제 요청 시 백엔드 방어 차단(403) 확인"""
+        mock_course_id = 99999
+        delete_course_path = f"/classroom/{educator_classroom_id}/course/{mock_course_id}"
+
+        response = unauth_classroom_client.delete(
+            path=delete_course_path,
+            headers={HEADER_ORG_NAME_SHORT: EDUCATOR_ORG_NAME_SHORT}
+        )
+        assert response.status_code == HTTP_FORBIDDEN, \
+            f"인증 없는 불법 유저의 과목 삭제 요청이 차단되지 않았습니다. 상태 코드: {response.status_code}"
+        print("\n[INFO] Permission 검증 성공: 토큰 누락 유저 과목 삭제 시도 차단(403 Forbidden).")
