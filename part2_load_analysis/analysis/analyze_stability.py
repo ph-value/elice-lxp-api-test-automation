@@ -22,7 +22,8 @@ def plot_stddev(merged_summary):
     LABELS = ['Auth', '1. 과목 정보', '2. 시험 입장', '3. 시험 시작', '4. 시험 제출', '5. 재응시']
     USERS = [10, 30, 50, 70, 100]
 
-    for ax, (team, group) in zip(axes, merged_summary.groupby("team")):
+    matrices = {}
+    for team, group in merged_summary.groupby("team"):
         matrix = []
         for label in LABELS:
             row = []
@@ -30,9 +31,16 @@ def plot_stddev(merged_summary):
                 val = group[(group["Label"]==label) & (group["users"]==u)]["Std. Dev."]
                 row.append(float(val.values[0]) if len(val) else np.nan)
             matrix.append(row)
-        matrix = np.array(matrix)
+        matrices[team] = np.array(matrix)
 
-        im = ax.imshow(matrix, cmap="YlOrRd", aspect="auto")
+    all_values = np.concatenate([matrix.ravel() for matrix in matrices.values()])
+    vmin = np.floor(np.nanmin(all_values) / 10) * 10
+    vmax = np.ceil(np.nanmax(all_values) / 10) * 10
+    colorbar_ticks = np.arange(vmin, vmax + 10, 10)
+
+    for ax, (team, matrix) in zip(axes, matrices.items()):
+
+        im = ax.imshow(matrix, cmap="YlOrRd", aspect="auto", vmin=vmin, vmax=vmax)
         ax.set_xticks(range(len(USERS)))
         ax.set_xticklabels([f"{u}명" for u in USERS])
         ax.set_yticks(range(len(LABELS)))
@@ -45,7 +53,7 @@ def plot_stddev(merged_summary):
                     ax.text(j, i, f"{matrix[i][j]:.1f}", ha="center", va="center",
                             fontsize=9, color="white" if matrix[i][j] > 40 else "black")
 
-        plt.colorbar(im, ax=ax, label="표준편차 (ms)")
+        plt.colorbar(im, ax=ax, label="표준편차 (ms)", ticks=colorbar_ticks)
 
     plt.tight_layout()
     save_figure("stddev.png")
