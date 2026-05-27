@@ -84,10 +84,13 @@ def plot_bottleneck(merged_summary):
         df_100 = df_100.sort_values(ascending=False)
 
         ax.bar(df_100.index, df_100.values)
-        ax.axhline(y=1000, color="red", linestyle="--", alpha=0.7, label="기준선 (1000ms)")
+        ax.axhline(y=500, color="orange", linestyle="--", alpha=0.7, label="Warning (500ms)")
+        ax.axhline(y=1000, color="red", linestyle="--", alpha=0.7, label="Fail (1000ms)")
         ax.set_title(f"{team} - 병목 API 순위 (@100명)")
         ax.set_xlabel("API")
         ax.set_ylabel("평균 응답시간 (ms)")
+        ax.set_ylim(0, 1100)
+        ax.set_yticks([0, 200, 400, 600, 800, 1000])
         ax.tick_params(axis="x", rotation=30)
         ax.legend()
 
