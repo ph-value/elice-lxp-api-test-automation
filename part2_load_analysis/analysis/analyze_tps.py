@@ -80,21 +80,6 @@ def plot_tps_efficiency(merged_summary):
         ax.plot(tps["users"], tps["efficiency"], marker="o", 
                 color=colors[team], linewidth=2)
 
-        # 변곡점 표시
-        for i in range(1, len(tps)):
-            if tps["efficiency"].iloc[i] < tps["efficiency"].iloc[i-1]:
-                inflection_users = tps["users"].iloc[i]
-                inflection_eff = tps["efficiency"].iloc[i]
-                ax.annotate(
-                    f"변곡점\n{inflection_users}명 ({inflection_eff:.1f}%)",
-                    xy=(inflection_users, inflection_eff),
-                    xytext=(inflection_users + 5, inflection_eff - 10),
-                    arrowprops=dict(arrowstyle="->", color="red"),
-                    color="red",
-                    fontsize=9
-                )
-                break
-
     ax.axhline(y=80, color="red", linestyle="--", alpha=0.7, label="80% 기준선")
     ax.set_title("TPS 선형 확장 효율 (%)")
     ax.set_xlabel("동시 사용자 수 (명)")

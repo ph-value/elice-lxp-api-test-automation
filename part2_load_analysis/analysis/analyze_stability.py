@@ -29,7 +29,8 @@ def plot_stddev(merged_summary):
             row = []
             for u in USERS:
                 val = group[(group["Label"]==label) & (group["users"]==u)]["Std. Dev."]
-                row.append(float(val.values[0]) if len(val) else np.nan)
+                v = float(val.values[0]) if len(val) else np.nan
+                row.append(np.nan if v == 0.0 else v)  # 0.0 → NaN
             matrix.append(row)
         matrices[team] = np.array(matrix)
 
@@ -38,9 +39,11 @@ def plot_stddev(merged_summary):
     vmax = np.ceil(np.nanmax(all_values) / 10) * 10
     colorbar_ticks = np.arange(vmin, vmax + 10, 10)
 
-    for ax, (team, matrix) in zip(axes, matrices.items()):
+    cmap = plt.cm.YlOrRd.copy()
+    cmap.set_bad(color='lightgray')  # NaN은 회색
 
-        im = ax.imshow(matrix, cmap="YlOrRd", aspect="auto", vmin=vmin, vmax=vmax)
+    for ax, (team, matrix) in zip(axes, matrices.items()):
+        im = ax.imshow(matrix, cmap=cmap, aspect="auto", vmin=vmin, vmax=vmax)
         ax.set_xticks(range(len(USERS)))
         ax.set_xticklabels([f"{u}명" for u in USERS])
         ax.set_yticks(range(len(LABELS)))
@@ -49,9 +52,12 @@ def plot_stddev(merged_summary):
 
         for i in range(len(LABELS)):
             for j in range(len(USERS)):
-                if not np.isnan(matrix[i][j]):
-                    ax.text(j, i, f"{matrix[i][j]:.1f}", ha="center", va="center",
-                            fontsize=9, color="white" if matrix[i][j] > 40 else "black")
+                v = matrix[i][j]
+                if np.isnan(v):
+                    ax.text(j, i, "N/A", ha="center", va="center", fontsize=9, color="gray")
+                else:
+                    ax.text(j, i, f"{v:.1f}", ha="center", va="center",
+                            fontsize=9, color="white" if v > 40 else "black")
 
         plt.colorbar(im, ax=ax, label="표준편차 (ms)", ticks=colorbar_ticks)
 
