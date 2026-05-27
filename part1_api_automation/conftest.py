@@ -204,6 +204,15 @@ def classroom_client(classroom_api_base_url, auth_sessionkey, org_name_short, ap
     )
 
 
+@pytest.fixture
+def unauth_classroom_client(classroom_api_base_url, org_name_short, api_timeout):
+    return ApiClient(
+        base_url=classroom_api_base_url,
+        org_name_short=org_name_short,
+        timeout=api_timeout,
+    )
+
+
 @pytest.fixture(scope="session")
 def dashboard_client(dashboard_api_base_url, auth_sessionkey, org_name_short, api_timeout):
     return ApiClient(
