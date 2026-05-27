@@ -41,7 +41,6 @@ def configure_report_metadata(config) -> None:
     metadata["Test Type"] = "API"
     metadata["Base URL Classroom"] = os.getenv("BASE_URL_CLASSROOM", "")
     metadata["Base URL REST"] = os.getenv("BASE_URL_REST", "")
-    metadata["Org"] = os.getenv("ELICE_ORG_NAME_SHORT", "")
 
 
 def add_report_extras(item, report, pytest_html) -> None:
