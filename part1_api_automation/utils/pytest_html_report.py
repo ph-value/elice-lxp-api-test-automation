@@ -30,15 +30,17 @@ UUID_PATTERN = re.compile(
 )
 MAX_REPORT_TEXT_LENGTH = 5000
 API_CLIENT_FIXTURE_SUFFIX = "_client"
+CI_METADATA_PREFIXES = ("CI_", "GITLAB_")
+CI_METADATA_KEYS = {"CI"}
 
 
 def configure_report_metadata(config) -> None:
     metadata = config.stash[metadata_key]
+    _remove_ci_metadata(metadata)
     metadata["Project"] = "elice-lxp-api-test-automation"
     metadata["Test Type"] = "API"
     metadata["Base URL Classroom"] = os.getenv("BASE_URL_CLASSROOM", "")
     metadata["Base URL REST"] = os.getenv("BASE_URL_REST", "")
-    metadata["Org"] = os.getenv("ELICE_ORG_NAME_SHORT", "")
 
 
 def add_report_extras(item, report, pytest_html) -> None:
@@ -63,6 +65,12 @@ def remove_empty_or_hidden_capture_output(data: list[str], hide_capture_output: 
         return
 
     data[:] = [entry for entry in data if not _is_capture_section(entry)]
+
+
+def _remove_ci_metadata(metadata) -> None:
+    for key in list(metadata):
+        if key in CI_METADATA_KEYS or key.startswith(CI_METADATA_PREFIXES):
+            metadata.pop(key, None)
 
 
 def _build_api_exchange_extras(item, pytest_html) -> list[Any]:
