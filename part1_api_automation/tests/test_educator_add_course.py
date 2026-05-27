@@ -1,9 +1,7 @@
 import pytest
 import time
-from part1_api_automation.constants import EDUCATOR_ORG_NAME_SHORT, HTTP_OK, HEADER_ORG_NAME_SHORT
+from part1_api_automation.constants import EDUCATOR_ORG_NAME_SHORT, HTTP_OK, HTTP_FORBIDDEN, HTTP_NOT_FOUND, HEADER_ORG_NAME_SHORT
 
-HTTP_FORBIDDEN = 403
-HTTP_NOT_FOUND = 404  # 백엔드 게이트웨이 미인가 엔드포인트 차단 코드 추가
 
 # 테스트 설정 및 하드코딩 데이터 상수화
 TARGET_COURSE_ID = 769163
