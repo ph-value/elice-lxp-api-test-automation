@@ -4,7 +4,7 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
-from .paths import OUTPUT_DIR
+from ..src.paths import OUTPUT_DIR
 
 plt.rcParams['font.family'] = 'Malgun Gothic'
 plt.rcParams['axes.unicode_minus'] = False
@@ -23,10 +23,11 @@ def plot_latency_by_api(merged_summary):
             api_group = api_group.sort_values("users")
             ax.plot(api_group["users"], api_group["Average"], marker="o", label=label)
 
+        ax.axhline(y=500, color="orange", linestyle="--", alpha=0.7, label="Warning (500ms)")
+        ax.axhline(y=1000, color="red", linestyle="--", alpha=0.7, label="Fail (1000ms)")
         ax.set_title(f"{team} - API별 평균 응답시간")
         ax.set_xlabel("동시 사용자 수 (명)")
         ax.set_ylabel("평균 응답시간 (ms)")
-        ax.axhline(y=1000, color="red", linestyle="--", alpha=0.7, label="기준선 (1000ms)")
         ax.legend(fontsize=8)
 
     plt.tight_layout()
@@ -41,10 +42,11 @@ def plot_latency_overall(merged_summary):
         avg = avg.sort_values("users")
         ax.plot(avg["users"], avg["Average"], marker="o", label=team)
 
+    ax.axhline(y=500, color="orange", linestyle="--", alpha=0.7, label="Warning (500ms)")
+    ax.axhline(y=1000, color="red", linestyle="--", alpha=0.7, label="Fail (1000ms)")
     ax.set_title("전체 평균 응답시간 추이")
     ax.set_xlabel("동시 사용자 수 (명)")
     ax.set_ylabel("평균 응답시간 (ms)")
-    ax.axhline(y=1000, color="red", linestyle="--", alpha=0.7, label="기준선 (1000ms)")
     ax.legend()
 
     plt.tight_layout()
@@ -59,10 +61,11 @@ def plot_latency_max(merged_summary):
             api_group = api_group.sort_values("users")
             ax.plot(api_group["users"], api_group["Max"], marker="o", label=label)
 
+        ax.axhline(y=2000, color="orange", linestyle="--", alpha=0.7, label="Warning (2000ms)")
+        ax.axhline(y=5000, color="red", linestyle="--", alpha=0.7, label="Fail (5000ms)")
         ax.set_title(f"{team} - API별 Max 응답시간")
         ax.set_xlabel("동시 사용자 수 (명)")
         ax.set_ylabel("Max 응답시간 (ms)")
-        ax.axhline(y=5000, color="red", linestyle="--", alpha=0.7, label="기준선 (5000ms)")
         ax.legend(fontsize=8)
 
     plt.tight_layout()

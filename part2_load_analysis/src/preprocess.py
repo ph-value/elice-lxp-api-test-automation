@@ -1,19 +1,21 @@
 import pandas as pd
-
 from .paths import OUTPUT_DIR
 
 def clean_team2(df):
-    # 1. Label에서 "Thread Group:" 제거
+    # Label에서 "Thread Group:" 제거
     df["Label"] = df["Label"].str.replace("Thread Group:", "", regex=False)
+    
+    # Error % 문자열 → 숫자 변환
+    df["Error %"] = df["Error %"].str.replace("%", "").astype(float)
 
-    # 2. TOTAL 행 분리
+
+    # TOTAL 행 분리
     df_total = df[df["Label"] == "TOTAL"].copy()
     df_api   = df[df["Label"] != "TOTAL"].copy()
 
     return df_api, df_total
 
 def clean_team3(df):
-    # 1. Label 통일 (3팀 → 2팀 기준으로)
     label_map = {
         "Auth - Login":    "Auth",
         "API 1 - 과목 정보": "1. 과목 정보",
@@ -24,7 +26,12 @@ def clean_team3(df):
     }
     df["Label"] = df["Label"].map(label_map).fillna(df["Label"])
 
-    # 2. TOTAL 분리
+    # Std. Dev. 문자열 → 숫자 변환
+    df["Std. Dev."] = df["Std. Dev."].str.replace("%", "").astype(float)
+    
+    # Error % 문자열 → 숫자 변환
+    df["Error %"] = df["Error %"].str.replace("%", "").astype(float)
+
     df_total = df[df["Label"] == "TOTAL"].copy()
     df_api   = df[df["Label"] != "TOTAL"].copy()
 
@@ -42,7 +49,6 @@ def merge_teams(df2_api, df3_api):
 
 def save_processed(df, filename):
     OUTPUT_DIR.mkdir(exist_ok=True)
-
     path = OUTPUT_DIR / filename
     df.to_csv(path, index=False)
     print(f"저장 완료: {path}")

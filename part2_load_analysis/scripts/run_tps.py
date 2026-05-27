@@ -1,4 +1,4 @@
-from part2_load_analysis.src.analyze_tps import (
+from part2_load_analysis.analysis.analyze_tps import (
     plot_tps,
     plot_tps_efficiency,
     plot_tps_linearity,
