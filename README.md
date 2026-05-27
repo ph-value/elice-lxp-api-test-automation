@@ -57,23 +57,39 @@ LOGIN_PASSWORD=...
 API_TIMEOUT=15
 ```
 
-PowerShell에서 일회성으로 환경변수를 주입해 실행하는 예시는 다음과 같습니다.
-
-```powershell
-$env:BASE_URL_CLASSROOM="https://..."
-$env:BASE_URL_REST="https://..."
-$env:BASE_URL_COURSE="https://..."
-$env:BASE_URL_DASHBOARD="https://..."
-$env:CLASSROOM_ID="..."
-$env:EDUCATOR_CLASSROOM_ID="..."
-$env:LOGIN_EMAIL="..."
-$env:LOGIN_PASSWORD="..."
-pytest
-```
-
 민감 정보가 포함된 `.env`, 계정, 토큰, 비밀번호는 Git에 커밋하지 않습니다.
 
-## Part 2 Analysis Summary
+상세 내용은 [`part1_api_automation/README.md`](./part1_api_automation/README.md)를 참고하세요.
+
+## How to Run (Part 2 - Load Analysis)
+
+Part 2 실행 흐름은 현재 정리 중입니다. 
+
+아래 명령은 현재 저장소 구조 기준의 기본 실행 가이드이며, 상세 내용은 [`part2_load_analysis/README.md`](./part2_load_analysis/README.md)를 참고하세요.
+
+저장소 루트 디렉터리에서 의존성을 설치합니다.
+
+```powershell
+pip install -r part2_load_analysis/requirements.txt
+```
+
+부하 테스트 결과 데이터를 병합합니다.
+
+```powershell
+python -m part2_load_analysis.main
+```
+
+성능 지표별 분석 스크립트를 실행합니다.
+
+```powershell
+python -m part2_load_analysis.scripts.run_tps
+python -m part2_load_analysis.scripts.run_latency
+python -m part2_load_analysis.scripts.run_stability
+```
+
+분석 산출물은 `part2_load_analysis/output/`에 생성되며, 요약 리포트는 `part2_load_analysis/reports/load_analysis_report.md`에서 확인합니다.
+
+## Part 2 Analysis Summary [WIP]
 
 100명 부하 데이터 기준 가장 느린 API는 3팀의 `Auth` API로 평균 응답 시간이 459.00ms였습니다. 전체 처리량 합계는 2팀이 가장 높았고, 안정성 측면에서는 2팀의 `5. 재응시` API가 변동계수 기준 주요 관찰 대상으로 확인되었습니다.
 
@@ -81,7 +97,7 @@ pytest
 
 상세 분석 결과는 `part2_load_analysis/reports/load_analysis_report.md`에 정리되어 있습니다.
 
-## Bug Report Summary
+## Bug Report Summary [WIP]
 
 자동화 테스트 중 다음 크리티컬 권한 이슈를 확인했습니다.
 
@@ -91,11 +107,11 @@ pytest
 
 해당 테스트는 현재 동작을 기록하기 위해 `pytest.mark.xfail`로 관리하고 있습니다.
 
-## Safety Design (운영 서비스 보호 설계)
+## Safety Design (운영 서비스 보호 설계) [WIP]
 
 본 자동화는 운영 서비스에 불필요한 부하나 데이터 변경을 만들지 않도록 다음 원칙으로 설계했습니다.
 
-### 🛑 필독! 자가 점검
+### 자가 점검 [WIP]
 
 | 항목 | 답안 |
 |---|---|
@@ -104,7 +120,7 @@ pytest
 | 재시도 정책 | API 클라이언트에는 자동 재시도 로직을 두지 않았습니다. 실패 응답을 반복 호출로 덮지 않고 그대로 노출해, 장애 상황에서 추가 부하가 발생하지 않도록 했습니다. |
 | 실행 시점 | GitLab CI는 Merge Request 또는 수동 실행 조건에서 동작하도록 제한했습니다. 운영 트래픽이 큰 시간대에 임의로 반복 실행하지 않는 것을 전제로 합니다. |
 
-### 설계 근거와 한계
+### 설계 근거와 한계 [WIP]
 
 - 모든 API 요청에는 `API_TIMEOUT`을 적용해 응답 지연 상황에서 테스트가 무기한 대기하지 않도록 했습니다. 기본값은 15초이며, 환경변수로 조정할 수 있습니다.
 - 인증 정보와 대상 URL은 환경변수로 주입합니다. 코드에 계정, 비밀번호, 토큰을 하드코딩하지 않아 실행 환경별로 접근 범위를 분리할 수 있습니다.
