@@ -63,20 +63,24 @@ def plot_tps_efficiency(merged_summary):
     
     width = 3
     offsets = {"team2": -width/2, "team3": width/2}
-    colors = {"team2": "#1f77b4", "team3": "#ff7f0e"}
+    prop_cycle = plt.rcParams['axes.prop_cycle']
+    colors_list = [p['color'] for p in prop_cycle]
+    colors = {"team2": colors_list[0], "team3": colors_list[1]}
     
     for team, group in merged_summary.groupby("team"):
         tps = group.groupby("users")["Throughput"].sum().reset_index()
         tps = tps.sort_values("users")
         
         base = tps[tps["users"] == 10]["Throughput"].values[0]
+
+        if base == 0:
+            continue
+
         tps["efficiency"] = (tps["Throughput"] / (base * tps["users"] / 10)) * 100
         
         x = tps["users"] + offsets[team]
-        # 막대
         ax.bar(x, tps["efficiency"], width=width, alpha=0.6, 
                color=colors[team], label=f"{team} 효율")
-        # 꺾은선
         ax.plot(tps["users"], tps["efficiency"], marker="o", 
                 color=colors[team], linewidth=2)
 
