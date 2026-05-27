@@ -1,56 +1,75 @@
 import pytest
-from part1_api_automation.constants import HTTP_OK
-
-# 데이터와 로직을 분리하기 위한 테스트 데이터 정의
-@pytest.mark.parametrize(
-    "course_id, query_params",
-    [
-        (
-            767828,
-            {
-                "classroom_id": "11968486-1a7b-4105-8ae3-b397ea4f54a7"
-            }
-        )
-    ]
+from part1_api_automation.constants import (
+    STUDENT_ORG_NAME_SHORT,
+    HEADER_ORG_NAME_SHORT,
+    HTTP_OK,
+    HTTP_FORBIDDEN
 )
-def test_get_student_dashboard_study_progress(dashboard_client, course_id, query_params):
-    """
-    [Positive] 학습자 특정 과목 > 학습 현황 페이지에서 1,2,3번째 섹션(학습 진행률, 평균 실습 자료 점수, 평균 테스트 점수, 실습 자료 점수, 테스트 점수 현황 조회 시나리오
-    """
-    
-    # 1. API 호출 수행
-    response = dashboard_client.get(
-        path=f"/course/{course_id}",
-        params=query_params
-    )
-    
-    # 2. 1차 검증: HTTP 응답 상태 코드 확인
-    assert response.status_code == HTTP_OK, f"API 호출 실패 (Status Code: {response.status_code})"
-    
-    # 응답 바디 파싱
-    res_json = response.json()
-    
-    # 3. 2차 검증: 데이터 구조 확인
-    assert isinstance(res_json, dict), "응답 데이터가 딕셔너리 형식이 아닙니다."
-    
-    # 4. 3차 검증: 백분율(%) 기반 동적 지표 유효성 안전 검사 (Null 가능 처리)
-    percentage_metrics = ["learning_progress", "practice_score", "test_score"]
-    for metric in percentage_metrics:
-        val = res_json.get(metric)
+
+
+class TestStudentDashboardStudyProgress:
+    """학습자 과목 진도 조회 API의 정상(Positive) 및 권한(Permission) 통합 테스트 클래스"""
+
+    @pytest.fixture(autouse=True)
+    def setup_params(self, classroom_id):
+
+        self.course_id = 767828
+        self.path = f"/course/{self.course_id}"
+        self.query_params = {
+            "classroom_id": classroom_id
+        }
+
+    def test_get_student_study_progress_success(self, dashboard_client):
+        """[Positive] 학습자 본인의 자격으로 해당 과목 평균 실습 자료 점수, 테스트 점수를 확인하는 시나리오"""
+        response = dashboard_client.get(
+            headers={HEADER_ORG_NAME_SHORT: STUDENT_ORG_NAME_SHORT},
+            path=self.path,
+            params=self.query_params
+        )
+
+        assert response.status_code == HTTP_OK, f"API 호출 실패 (Status Code: {response.status_code})"
         
-        # 값이 존재할 때만 형식 및 범위 검사 수행 (Null인 경우 패스)
-        if val is not None:
-            try:
-                float_val = float(val)
-                assert 0.0 <= float_val <= 100.0, f"[{metric}] 지표가 백분율 범위를 벗어났습니다 ({val})"
-            except ValueError:
-                pytest.fail(f"[{metric}] 지표가 올바른 숫자 형식이 아닙니다 ({val})")
-                
-    # 5. 4차 검증: 카운트(개수/횟수) 기반 동적 지표 유효성 안전 검사
-    count_metrics = ["submit_cnt", "test_completed_cnt"]
-    for metric in count_metrics:
-        val = res_json.get(metric)
+        res_json = response.json()
+        assert isinstance(res_json, dict), "응답 데이터가 딕셔너리 형식이 아닙니다."
         
-        # 개수 데이터는 필수값이며, 0 이상의 정수(int)여야 함
-        assert val is not None, f"[{metric}] 데이터가 누락되었습니다."
-        assert isinstance(val, int) and val >= 0, f"[{metric}] 데이터가 음수이거나 정수 형식이 아닙니다 ({val})"
+        percentage_metrics = ["learning_progress", "practice_score", "test_score"]
+        for metric in percentage_metrics:
+            val = res_json.get(metric)
+            if val is not None:
+                try:
+                    float_val = float(val)
+                    assert 0.0 <= float_val <= 100.0, f"[{metric}] 지표가 백분율 범위를 벗어났습니다 ({val})"
+                except ValueError:
+                    pytest.fail(f"[{metric}] 지표가 올바른 숫자 형식이 아닙니다 ({val})")
+                    
+        count_metrics = ["submit_cnt", "test_completed_cnt"]
+        for metric in count_metrics:
+            val = res_json.get(metric)
+            assert val is not None, f"[{metric}] 데이터가 누락되었습니다."
+            assert isinstance(val, int) and val >= 0, f"[{metric}] 데이터가 음수이거나 정수 형식이 아닙니다 ({val})"
+
+
+
+    def test_get_study_progress_forbidden_for_non_dashboard_client(self, course_client):
+        """[Permission-Forbidden] 대시보드 권한이 없는 코스 클라이언트(course_client) 진입 시 원천 차단(403) 검증"""
+        response = course_client.get(
+            headers={HEADER_ORG_NAME_SHORT: STUDENT_ORG_NAME_SHORT},
+            path=self.path,
+            params=self.query_params
+        )
+
+        assert response.status_code == HTTP_FORBIDDEN, \
+            f"타 도메인 클라이언트의 진도 조회 접근이 차단되지 않았습니다. 실제 코드: {response.status_code}"
+        print(f"\n[INFO] Permission 검증 성공: 타 도메인 클라이언트 진도 조회 시도 차단({HTTP_FORBIDDEN} Forbidden).")
+
+    def test_get_study_progress_unauthorized_without_token(self, unauth_dashboard_client):
+        """[Permission-Unauthorized] 전용 무인증 피스처를 활용한 토큰 누락 유저 차단(403) 검증"""
+
+        response = unauth_dashboard_client.get(
+            headers={HEADER_ORG_NAME_SHORT: STUDENT_ORG_NAME_SHORT},
+            path=self.path,
+            params=self.query_params
+        )
+        assert response.status_code == HTTP_FORBIDDEN, \
+            f"토큰이 누락된 사용자의 진도 조회가 차단되지 않았습니다. 실제 코드: {response.status_code}"
+        print(f"\n[INFO] Permission 검증 성공: 토큰 누락 유저의 진도 조회 시도 차단({HTTP_FORBIDDEN} Forbidden).")
