@@ -20,6 +20,9 @@ CONTENT_TYPE = "Content-Type"
 STUDENT_ORG_NAME_SHORT = "qatrack"
 EDUCATOR_ORG_NAME_SHORT = "qaproject"
 
+# Payload keys
+ORIGINAL_COURSE_IDS = "original_course_ids"
+
 # Status codes
 HTTP_OK = 200
 HTTP_BAD_REQUEST = 400

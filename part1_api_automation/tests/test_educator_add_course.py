@@ -1,6 +1,13 @@
 import pytest
 import time
-from part1_api_automation.constants import EDUCATOR_ORG_NAME_SHORT, HTTP_OK, HTTP_FORBIDDEN, HTTP_NOT_FOUND, HEADER_ORG_NAME_SHORT
+from part1_api_automation.constants import (
+    EDUCATOR_ORG_NAME_SHORT,
+    HEADER_ORG_NAME_SHORT,
+    HTTP_FORBIDDEN,
+    HTTP_NOT_FOUND,
+    HTTP_OK,
+    ORIGINAL_COURSE_IDS,
+)
 
 
 # 테스트 설정 및 하드코딩 데이터 상수화
@@ -117,7 +124,7 @@ class TestEducatorCourseAction:
         before_courses = get_classroom_courses()
         before_course_ids = {course.get("course_id") for course in before_courses}
         
-        payload = {"original_course_ids": [TARGET_COURSE_ID]}
+        payload = {ORIGINAL_COURSE_IDS: [TARGET_COURSE_ID]}
         response = classroom_client.post(create_course_post_url, json=payload, headers={HEADER_ORG_NAME_SHORT: EDUCATOR_ORG_NAME_SHORT})
         
         assert response.status_code in [200, 201], f"과목 추가 요청에 실패했습니다. 상태 코드: {response.status_code}"
@@ -149,7 +156,7 @@ class TestEducatorCourseAction:
     def test_add_course_forbidden_for_non_classroom_client(self, course_client, educator_classroom_id):
         """[Permission-Add] 코스 서비스 권한(course_client)으로 클래스룸 구역 무단 접근 시 게이트웨이 엔드포인트 미존재(404) 차단 확인"""
         create_course_post_url = f"/v2/classroom/{educator_classroom_id}/course/bulk"
-        payload = {"original_course_ids": [TARGET_COURSE_ID]}
+        payload = {ORIGINAL_COURSE_IDS: [TARGET_COURSE_ID]}
 
         response = course_client.post(
             path=create_course_post_url, 
@@ -165,7 +172,7 @@ class TestEducatorCourseAction:
     def test_add_course_unauthorized_without_token(self, unauth_classroom_client, educator_classroom_id):
         """[Permission-Add] 인증 토큰 정보가 탈락된 비인가 상태로 과목 추가를 기습 요청할 경우 백엔드 방어 차단(403) 확인"""
         create_course_post_url = f"/v2/classroom/{educator_classroom_id}/course/bulk"
-        payload = {"original_course_ids": [TARGET_COURSE_ID]}
+        payload = {ORIGINAL_COURSE_IDS: [TARGET_COURSE_ID]}
 
         response = unauth_classroom_client.post(
             path=create_course_post_url,
