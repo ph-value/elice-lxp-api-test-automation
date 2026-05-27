@@ -3,7 +3,6 @@ from part2_load_analysis.src.load_data import (
     load_team2_xml,
     load_team3_csv,
     load_team3_xlsx,
-    load_team3_summary
 )
 from part2_load_analysis.src.preprocess import (
     clean_raw,

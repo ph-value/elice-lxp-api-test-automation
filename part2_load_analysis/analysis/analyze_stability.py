@@ -8,7 +8,7 @@ from ..src.paths import OUTPUT_DIR
 
 plt.rcParams['font.family'] = 'Malgun Gothic'
 plt.rcParams['axes.unicode_minus'] = False
-
+#plt.style.use('seaborn-v0_8-muted')
 def save_figure(filename):
     OUTPUT_DIR.mkdir(exist_ok=True)
     path = OUTPUT_DIR / filename
