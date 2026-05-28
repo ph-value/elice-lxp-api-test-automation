@@ -80,3 +80,48 @@ def load_team3_xlsx():
 
     return pd.concat(dfs, ignore_index=True)
 
+def load_team3_summary():
+    """XLSX raw 데이터에서 직접 summary 계산"""
+    user_counts = [10, 30, 50, 70, 100]
+    label_map = {
+        'Auth - Login':    'Auth',
+        'API 1 - 과목 정보': '1. 과목 정보',
+        'API 2 - 시험 입장': '2. 시험 입장',
+        'API 3 - 시험 시작': '3. 시험 시작',
+        'API 4 - 시험 제출': '4. 시험 제출',
+        'API 5 - 재응시':   '5. 재응시',
+    }
+    dfs = []
+
+    for users in user_counts:
+        path = TEAM3_DATA_DIR / f"test{users}.xlsx"
+        df = pd.read_excel(path)
+        df = df[["lb", "t"]].rename(columns={"lb": "Label", "t": "Average"})
+        df["Label"] = df["Label"].map(label_map).fillna(df["Label"])
+
+        summary = df.groupby("Label")["Average"].agg(
+            Average="mean",
+            Min="min",
+            Max="max",
+        ).reset_index()
+        summary["Std. Dev."] = df.groupby("Label")["Average"].std().values
+        summary["# Samples"] = df.groupby("Label")["Average"].count().values
+        summary["Error %"] = 0.0
+        summary["Throughput"] = 0.0
+        summary["users"] = users
+
+        total = pd.DataFrame([{
+            "Label":     "TOTAL",
+            "Average":   df["Average"].mean(),
+            "Min":       df["Average"].min(),
+            "Max":       df["Average"].max(),
+            "Std. Dev.": df["Average"].std(),
+            "# Samples": len(df),
+            "Error %":   0.0,
+            "Throughput":0.0,
+            "users":     users,
+        }])
+
+        dfs.append(pd.concat([summary, total], ignore_index=True))
+
+    return pd.concat(dfs, ignore_index=True)

@@ -8,7 +8,7 @@ from ..src.paths import OUTPUT_DIR
 
 plt.rcParams['font.family'] = 'Malgun Gothic'
 plt.rcParams['axes.unicode_minus'] = False
-
+#plt.style.use('seaborn-v0_8-muted')
 def save_figure(filename):
     OUTPUT_DIR.mkdir(exist_ok=True)
     path = OUTPUT_DIR / filename
@@ -26,6 +26,8 @@ def plot_latency_by_api(merged_summary):
         ax.axhline(y=500, color="orange", linestyle="--", alpha=0.7, label="Warning (500ms)")
         ax.axhline(y=1000, color="red", linestyle="--", alpha=0.7, label="Fail (1000ms)")
         ax.set_title(f"{team} - API별 평균 응답시간")
+        ax.set_ylim(0, 1100)
+        ax.set_yticks([0, 200, 400, 600, 800, 1000])
         ax.set_xlabel("동시 사용자 수 (명)")
         ax.set_ylabel("평균 응답시간 (ms)")
         ax.legend(fontsize=8)
@@ -64,6 +66,8 @@ def plot_latency_max(merged_summary):
         ax.axhline(y=2000, color="orange", linestyle="--", alpha=0.7, label="Warning (2000ms)")
         ax.axhline(y=5000, color="red", linestyle="--", alpha=0.7, label="Fail (5000ms)")
         ax.set_title(f"{team} - API별 Max 응답시간")
+        ax.set_ylim(0, 1100)
+        ax.set_yticks([0, 200, 400, 600, 800, 1000])
         ax.set_xlabel("동시 사용자 수 (명)")
         ax.set_ylabel("Max 응답시간 (ms)")
         ax.legend(fontsize=8)
@@ -80,10 +84,13 @@ def plot_bottleneck(merged_summary):
         df_100 = df_100.sort_values(ascending=False)
 
         ax.bar(df_100.index, df_100.values)
-        ax.axhline(y=1000, color="red", linestyle="--", alpha=0.7, label="기준선 (1000ms)")
+        ax.axhline(y=500, color="orange", linestyle="--", alpha=0.7, label="Warning (500ms)")
+        ax.axhline(y=1000, color="red", linestyle="--", alpha=0.7, label="Fail (1000ms)")
         ax.set_title(f"{team} - 병목 API 순위 (@100명)")
         ax.set_xlabel("API")
         ax.set_ylabel("평균 응답시간 (ms)")
+        ax.set_ylim(0, 1100)
+        ax.set_yticks([0, 200, 400, 600, 800, 1000])
         ax.tick_params(axis="x", rotation=30)
         ax.legend()
 

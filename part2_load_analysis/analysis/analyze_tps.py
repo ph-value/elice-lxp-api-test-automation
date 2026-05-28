@@ -10,7 +10,7 @@ from ..src.paths import OUTPUT_DIR
 plt.rcParams['font.family'] = 'Malgun Gothic'
 plt.rcParams['axes.unicode_minus'] = False
 
-
+#plt.style.use('seaborn-v0_8-muted')
 def save_figure(filename):
     OUTPUT_DIR.mkdir(exist_ok=True)
     path = OUTPUT_DIR / filename
@@ -63,37 +63,26 @@ def plot_tps_efficiency(merged_summary):
     
     width = 3
     offsets = {"team2": -width/2, "team3": width/2}
-    colors = {"team2": "#1f77b4", "team3": "#ff7f0e"}
+    prop_cycle = plt.rcParams['axes.prop_cycle']
+    colors_list = [p['color'] for p in prop_cycle]
+    colors = {"team2": colors_list[0], "team3": colors_list[1]}
     
     for team, group in merged_summary.groupby("team"):
         tps = group.groupby("users")["Throughput"].sum().reset_index()
         tps = tps.sort_values("users")
         
         base = tps[tps["users"] == 10]["Throughput"].values[0]
+
+        if base == 0:
+            continue
+
         tps["efficiency"] = (tps["Throughput"] / (base * tps["users"] / 10)) * 100
         
         x = tps["users"] + offsets[team]
-        # 막대
         ax.bar(x, tps["efficiency"], width=width, alpha=0.6, 
                color=colors[team], label=f"{team} 효율")
-        # 꺾은선
         ax.plot(tps["users"], tps["efficiency"], marker="o", 
                 color=colors[team], linewidth=2)
-
-        # 변곡점 표시
-        for i in range(1, len(tps)):
-            if tps["efficiency"].iloc[i] < tps["efficiency"].iloc[i-1]:
-                inflection_users = tps["users"].iloc[i]
-                inflection_eff = tps["efficiency"].iloc[i]
-                ax.annotate(
-                    f"변곡점\n{inflection_users}명 ({inflection_eff:.1f}%)",
-                    xy=(inflection_users, inflection_eff),
-                    xytext=(inflection_users + 5, inflection_eff - 10),
-                    arrowprops=dict(arrowstyle="->", color="red"),
-                    color="red",
-                    fontsize=9
-                )
-                break
 
     ax.axhline(y=80, color="red", linestyle="--", alpha=0.7, label="80% 기준선")
     ax.set_title("TPS 선형 확장 효율 (%)")
