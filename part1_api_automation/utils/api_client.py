@@ -10,6 +10,10 @@ class ApiClient:
     # 모든 ApiClient 인스턴스가 하나의 호출 간격 기준을 공유합니다.
     _rate_limit_lock = threading.Lock()
     _last_request_started_at: float | None = None
+    # 모든 ApiClient 인스턴스가 하나의 동시 활성 요청 수 제한을 공유합니다.
+    _concurrency_config_lock = threading.Lock()
+    _concurrency_semaphore = threading.BoundedSemaphore(1)
+    _max_concurrent_requests = 1
 
     def __init__(
         self,
@@ -18,6 +22,7 @@ class ApiClient:
         org_name_short: str = STUDENT_ORG_NAME_SHORT,
         timeout: float = 10.0,
         min_request_interval: float | None = None,
+        max_concurrent_requests: int | None = None,
     ) -> None:
         if not base_url:
             raise ValueError("base_url 값이 필요합니다.")
@@ -35,9 +40,22 @@ class ApiClient:
         if min_request_interval < 0:
             raise ValueError("min_request_interval은 0 이상이어야 합니다.")
 
+        # 병렬 실행 환경에서도 동시에 활성화되는 요청 수를 환경변수로 제한합니다.
+        if max_concurrent_requests is None:
+            max_concurrent_requests = self._get_positive_int_from_env(
+                "API_MAX_CONCURRENT_REQUESTS",
+                default=1,
+            )
+
+        if max_concurrent_requests < 1:
+            raise ValueError("max_concurrent_requests는 1 이상이어야 합니다.")
+
+        self._configure_concurrency_limit(max_concurrent_requests)
+
         self.base_url = base_url.rstrip("/")
         self.timeout = timeout
         self.min_request_interval = min_request_interval
+        self.max_concurrent_requests = max_concurrent_requests
         self.last_exchange: dict[str, Any] | None = None
         self.session = requests.Session()
         # Session 재사용과 공통 인증/조직 헤더 주입을 한 곳에서 관리합니다.
@@ -83,17 +101,24 @@ class ApiClient:
         json: Any | None = None,
         headers: dict[str, str] | None = None,
     ) -> requests.Response:
-        # 실제 네트워크 호출 직전에 rate limit을 통과시킵니다.
-        self._wait_for_rate_limit()
-        response = self.session.request(
-            method=method,
-            url=self._build_url(path),
-            params=params,
-            data=data,
-            json=json,
-            headers=headers,
-            timeout=self.timeout,
-        )
+        # 세마포어로 request 진입 구간을 감싸 동시 활성 요청 수를 제한합니다.
+        semaphore = self._get_concurrency_semaphore()
+        semaphore.acquire()
+        try:
+            # 실제 네트워크 호출 직전에 rate limit을 통과시킵니다.
+            self._wait_for_rate_limit()
+            response = self.session.request(
+                method=method,
+                url=self._build_url(path),
+                params=params,
+                data=data,
+                json=json,
+                headers=headers,
+                timeout=self.timeout,
+            )
+        finally:
+            semaphore.release()
+
         self.last_exchange = self._build_exchange(response, params=params, data=data, json=json)
         return response
 
@@ -167,6 +192,20 @@ class ApiClient:
 
             ApiClient._last_request_started_at = now
 
+    @classmethod
+    def _configure_concurrency_limit(cls, max_concurrent_requests: int) -> None:
+        # 설정값이 바뀌면 공유 세마포어를 새 상한에 맞춰 다시 구성합니다.
+        with cls._concurrency_config_lock:
+            if cls._max_concurrent_requests == max_concurrent_requests:
+                return
+
+            cls._concurrency_semaphore = threading.BoundedSemaphore(max_concurrent_requests)
+            cls._max_concurrent_requests = max_concurrent_requests
+
+    @classmethod
+    def _get_concurrency_semaphore(cls) -> threading.BoundedSemaphore:
+        return cls._concurrency_semaphore
+
     @staticmethod
     def _get_timeout_from_env(timeout_env: str, default: float) -> float:
         # API_TIMEOUT처럼 반드시 0보다 커야 하는 시간 설정을 읽습니다.
@@ -198,5 +237,22 @@ class ApiClient:
 
         if value < 0:
             raise ValueError(f"{env_name} 환경변수는 0 이상의 숫자로 설정해주세요.")
+
+        return value
+
+    @staticmethod
+    def _get_positive_int_from_env(env_name: str, default: int) -> int:
+        # API_MAX_CONCURRENT_REQUESTS처럼 1 이상이어야 하는 정수 설정을 읽습니다.
+        env_value = os.getenv(env_name)
+        if not env_value:
+            return default
+
+        try:
+            value = int(env_value)
+        except ValueError as exc:
+            raise ValueError(f"{env_name} 환경변수는 정수로 설정해주세요.") from exc
+
+        if value < 1:
+            raise ValueError(f"{env_name} 환경변수는 1 이상의 정수로 설정해주세요.")
 
         return value
