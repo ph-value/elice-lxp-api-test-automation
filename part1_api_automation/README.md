@@ -76,7 +76,7 @@ pytest tests/test_educator_class_home.py::TestEducatorClassHomeCoursePermission
 HTML 리포트와 JUnit 리포트를 함께 생성합니다.
 
 ```powershell
-pytest --html=reports/report.html --self-contained-html --junitxml=reports/junit.xml
+pytest --html=part1_api_automation/reports/report.html --self-contained-html --junitxml=reports/junit.xml
 ```
 
 생성 결과:
