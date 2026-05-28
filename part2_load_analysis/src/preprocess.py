@@ -26,10 +26,14 @@ def clean_team3(df):
     }
     df["Label"] = df["Label"].map(label_map).fillna(df["Label"])
 
-    # Error % 문자열 → 숫자 변환 (이미 float이면 그냥 통과)
-    if df["Error %"].dtype == object:
-        df["Error %"] = df["Error %"].str.replace("%", "").astype(float)
-
+    df["Error %"] = pd.to_numeric(
+    df["Error %"].astype(str).str.replace("%", ""), errors="coerce"
+    )
+        
+    df["Std. Dev."] = pd.to_numeric(
+    df["Std. Dev."].astype(str).str.replace("%", ""), errors="coerce"
+    )
+    
     df_total = df[df["Label"] == "TOTAL"].copy()
     df_api   = df[df["Label"] != "TOTAL"].copy()
 
