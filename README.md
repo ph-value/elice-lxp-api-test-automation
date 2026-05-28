@@ -109,11 +109,11 @@ python -m part2_load_analysis.scripts.run_stability
 
 해당 테스트는 현재 동작을 기록하기 위해 `pytest.mark.xfail`로 관리하고 있습니다.
 
-## Safety Design (운영 서비스 보호 설계) [WIP]
+## Safety Design (운영 서비스 보호 설계)
 
 본 자동화는 운영 서비스에 불필요한 부하나 데이터 변경을 만들지 않도록 다음 원칙으로 설계했습니다.
 
-### 자가 점검 [WIP]
+### 자가 점검
 
 | 항목 | 답안 |
 |---|---|
@@ -122,7 +122,7 @@ python -m part2_load_analysis.scripts.run_stability
 | 재시도 정책 | no-retry 정책을 채택합니다. `ApiClient`는 `5xx` 응답을 받더라도 자동 재호출하지 않고 실패 응답을 그대로 노출해, 서버 불안정 상황에서 추가 부하가 발생하지 않도록 합니다. |
 | 실행 시점 | 전체 API 테스트는 dev 대상 Merge Request에서 실행되도록 제한합니다. 불필요한 push마다 Production 대상 API 테스트가 반복 실행되지 않도록 하며, 테스트 코드 개발 중에는 변경 중인 테스트 파일 또는 관련 테스트 함수만 부분 실행해 반복 검증이 전체 Production API 호출로 확대되지 않도록 했습니다. |
 
-### 설계 근거와 한계 [WIP]
+### 설계 근거와 한계
 
 - 모든 API 요청에는 `API_TIMEOUT`을 적용해 응답 지연 상황에서 테스트가 무기한 대기하지 않도록 했습니다. 기본값은 15초이며, 환경변수로 조정할 수 있습니다.
 - 모든 API 요청은 `ApiClient.request()`에서 rate limit을 통과한 뒤 실행됩니다. 이 제한은 테스트 케이스별 호출 수가 늘어나거나 여러 base URL용 클라이언트가 함께 사용되더라도 운영 서비스로 향하는 요청 속도를 낮추기 위한 안전장치입니다.
