@@ -47,6 +47,7 @@ EDUCATOR_CLASSROOM_ID=...
 LOGIN_EMAIL=...
 LOGIN_PASSWORD=...
 API_TIMEOUT=15
+API_MIN_REQUEST_INTERVAL=0.5
 ```
 
 ## 테스트 실행
@@ -98,6 +99,7 @@ pytest-html 리포트에는 테스트 설명과 실패 시 API 요청/응답 정
 ## 운영 서비스 보호 기준
 
 - 병렬 실행을 사용하지 않고 pytest 기본 순차 실행을 기준으로 합니다.
+- `ApiClient`에서 `API_MIN_REQUEST_INTERVAL` 기준의 요청 간 최소 간격을 강제해 순간 호출량을 제한합니다. 기본값은 0.5초입니다.
 - API 클라이언트에 자동 재시도 로직을 두지 않아 실패 상황에서 반복 호출이 발생하지 않도록 했습니다.
 - 모든 요청에는 `API_TIMEOUT`을 적용해 지연 응답 상황에서 테스트가 무기한 대기하지 않도록 했습니다.
 - 쓰기, 수정, 삭제 요청은 테스트 데이터에 한해 실행합니다.
