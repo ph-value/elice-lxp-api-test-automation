@@ -13,7 +13,7 @@ class TestStudentClassHomeCourseCount:
     def _path(self, student_id: int):
         return f"/student/{student_id}/course/count"
 
-    def test_positive(
+    def test_returns_course_count_when_classroom_id_is_valid(
         self,
         dashboard_client: ApiClient,
         classroom_id: str,
@@ -48,7 +48,7 @@ class TestStudentClassHomeCourse:
     def _path(self, student_id: int):
         return f"/student/{student_id}/course"
 
-    def test_positive(
+    def test_returns_course_list_with_course_fields_when_params_are_valid(
         self,
         dashboard_client: ApiClient,
         classroom_id: str,
@@ -102,7 +102,11 @@ class TestStudentClassHomeLearningStatus:
     def _path(self, classroom_id: str):
         return f"/classroom/{classroom_id}"
 
-    def test_positive(self, dashboard_client: ApiClient, classroom_id: str):
+    def test_returns_learning_status_fields_and_value_ranges_when_classroom_id_is_valid(
+        self,
+        dashboard_client: ApiClient,
+        classroom_id: str,
+    ):
         """
         [Positive] 학습자 권한으로 클래스 홈 대시보드의 클래스 학습현황 API를 호출한다.
         클래스룸 ID가 path에 포함된 GET 요청을 보냈을 때 200 OK와 학습현황 데이터가 반환되는지 검증한다.

@@ -22,7 +22,7 @@ class TestEducatorClassHomeCourseCount:
 
     PATH = "/course/count"
 
-    def test_positive(
+    def test_returns_course_count_when_classroom_id_is_valid(
         self,
         dashboard_client: ApiClient,
         educator_classroom_id: str,
@@ -58,7 +58,7 @@ class TestEducatorClassHomeCourseCountPermission:
         reason="무권한 classroom_id로 dashboard API 조회 시 403이 기대되나 현재 200이 반환됨",
         strict=True,
     )
-    def test_forbidden_without_classroom_permission(
+    def test_returns_403_when_requesting_course_count_for_forbidden_classroom(
         self,
         dashboard_client: ApiClient,
     ):
@@ -87,7 +87,7 @@ class TestEducatorClassHomeCourse:
 
     PATH = "/course"
 
-    def test_positive(
+    def test_returns_course_list_with_course_fields_when_params_are_valid(
         self,
         dashboard_client: ApiClient,
         educator_classroom_id: str,
@@ -132,7 +132,7 @@ class TestEducatorClassHomeCoursePermission:
         reason="무권한 classroom_id로 dashboard API 조회 시 403이 기대되나 현재 200이 반환됨",
         strict=True,
     )
-    def test_forbidden_without_classroom_permission(
+    def test_returns_403_when_requesting_course_list_for_forbidden_classroom(
         self,
         dashboard_client: ApiClient,
     ):
@@ -162,7 +162,7 @@ class TestEducatorClassHomeHistogram:
     PATH = "/histogram"
 
     @pytest.mark.parametrize("stats_type", DASHBOARD_HISTOGRAM_STATS_TYPES)
-    def test_positive(
+    def test_returns_histogram_data_when_stats_type_is_valid(
         self,
         dashboard_client: ApiClient,
         educator_classroom_id: str,
@@ -200,14 +200,15 @@ class TestEducatorClassHomeHistogramNegative:
     PATH = "/histogram"
 
     @pytest.mark.needs_spec
-    def test_missing_stats_type_current_behavior(
+    def test_returns_current_ok_when_stats_type_is_missing(
         self,
         dashboard_client: ApiClient,
         educator_classroom_id: str,
     ):
         """
-        [Needs Spec] stats_type을 누락하고 클래스 학습현황 그래프 API를 호출한다.
-        stats_type 필수 여부 및 기본값 정책이 미확정된 현재 동작을 기록한다.
+        [Needs Spec] 클래스 학습현황 그래프 API에서 stats_type을 누락한 현재 동작을 기록한다.
+        이 API는 화면에서 그래프를 그릴 때 사용되지만, stats_type 필수 여부와 기본값 정책이 미확정이다.
+        스펙 확정 전까지 커스텀 마커로 분리 실행하며 현재 응답이 200 OK인지 확인한다.
         """
         params = {
             CLASSROOM_ID: educator_classroom_id,
@@ -227,7 +228,7 @@ class TestEducatorClassHomeHistogramNegative:
         DASHBOARD_HISTOGRAM_INVALID_STATS_TYPES,
         ids=["invalid_stats_type", "empty_stats_type"],
     )
-    def test_invalid_stats_type(
+    def test_returns_422_when_stats_type_is_invalid(
         self,
         dashboard_client: ApiClient,
         educator_classroom_id: str,
@@ -246,7 +247,7 @@ class TestEducatorClassHomeHistogramNegative:
 
         assert response.status_code == HTTP_UNPROCESSABLE_ENTITY
 
-    def test_missing_classroom_id(
+    def test_returns_422_when_classroom_id_is_missing(
         self,
         dashboard_client: ApiClient,
     ):
@@ -273,7 +274,7 @@ class TestEducatorClassHomeHistogramPermission:
         strict=True,
     )
     @pytest.mark.parametrize("stats_type", DASHBOARD_HISTOGRAM_STATS_TYPES)
-    def test_forbidden_without_classroom_permission(
+    def test_returns_403_when_requesting_histogram_for_forbidden_classroom(
         self,
         dashboard_client: ApiClient,
         stats_type: str,
