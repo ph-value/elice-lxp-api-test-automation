@@ -213,7 +213,10 @@
         </UniformRandomTimer>
         <hashTree/>
       </hashTree>
-      <ThreadGroup guiclass="ThreadGroupGui" testclass="ThreadGroup" testname="[Phase 2-B] Submit Step Load - 1000 Users (※ 실제 테스트 시 Stepping Thread Group으로 교체 필요)">
+      <ThreadGroup guiclass="ThreadGroupGui" testclass="ThreadGroup" testname="[Phase 2-B] Submit Step Load Placeholder - 1000 Users ">
+        <stringProp name="TestPlan.comments">Phase 2-B는 시험 제출 Step Load 시나리오를 표현하기 위한 초안 placeholder입니다.
+실제 실행 시에는 Stepping Thread Group 플러그인을 사용하여 200 → 400 → 600 → 800 → 1,000명으로 단계별 부하가 증가하도록 구성하는 것을 권장합니다.
+시험 종료 시점의 제출 요청 집중 상황을 재현하고, 단계별 DB Lock Wait, Deadlock, 응답시간 편차, Max Response Time 증가 여부를 관찰하기 위한 Phase입니다.</stringProp>
         <intProp name="ThreadGroup.num_threads">1000</intProp>
         <intProp name="ThreadGroup.ramp_time">120</intProp>
         <longProp name="ThreadGroup.duration">600</longProp>
