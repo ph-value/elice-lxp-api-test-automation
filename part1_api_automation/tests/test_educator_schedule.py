@@ -71,40 +71,52 @@ class TestEducatorCreateAndDeleteSchedulePositive:
         [Positive] 교육자 권한으로 수업 일정 생성 후 삭제 API를 호출한다.
         사전 생성된 일정의 schedule_id로 요청했을 때 200 OK가 반환되는지 검증한다.
         """
-        # 1. 일정 생성
-        summary = _make_summary()
-        create_response = create_schedule(classroom_client, {
-            "classroom_id": educator_classroom_id,
-            "summary": summary,
-            "dt_start": CREATE_DT_START,
-            "dt_end": CREATE_DT_END,
-        })
-        assert create_response.status_code == HTTP_OK, f"일정 생성 실패: {create_response.text}"
+        schedule_id = None
+        is_deleted = False
 
-        # 2. 목록 조회 후 schedule_id 확보
-        list_response = get_schedule(classroom_client, {
-            "classroom_id": educator_classroom_id,
-            "dt_start_ge": DT_START_GE,
-            "dt_start_le": DT_START_LE,
-            "count": SCHEDULE_COUNT,
-        })
-        assert list_response.status_code == HTTP_OK, f"일정 목록 조회 실패: {list_response.text}"
+        try:
+            # 1. 일정 생성
+            summary = _make_summary()
+            create_response = create_schedule(classroom_client, {
+                "classroom_id": educator_classroom_id,
+                "summary": summary,
+                "dt_start": CREATE_DT_START,
+                "dt_end": CREATE_DT_END,
+            })
+            assert create_response.status_code == HTTP_OK, f"일정 생성 실패: {create_response.text}"
 
-        schedule_id = next(
-            (s["id"] for s in list_response.json() if s["summary"] == summary),
-            None,
-        )
-        assert schedule_id, f"생성된 일정을 목록에서 찾을 수 없습니다. summary: {summary}"
-        print(f"\n생성된 일정 schedule_id: {schedule_id}")
+            # 2. 목록 조회 후 schedule_id 확보
+            list_response = get_schedule(classroom_client, {
+                "classroom_id": educator_classroom_id,
+                "dt_start_ge": DT_START_GE,
+                "dt_start_le": DT_START_LE,
+                "count": SCHEDULE_COUNT,
+            })
+            assert list_response.status_code == HTTP_OK, f"일정 목록 조회 실패: {list_response.text}"
 
-        # 3. 삭제
-        response = delete_schedule(classroom_client, schedule_id, educator_classroom_id)
+            schedule_id = next(
+                (s["id"] for s in list_response.json() if s["summary"] == summary),
+                None,
+            )
+            assert schedule_id, f"생성된 일정을 목록에서 찾을 수 없습니다. summary: {summary}"
+            print(f"\n생성된 일정 schedule_id: {schedule_id}")
 
-        print(f"삭제된 schedule_id: {schedule_id}")
-        print(f"응답: {response.status_code}")
+            # 3. 삭제
+            response = delete_schedule(classroom_client, schedule_id, educator_classroom_id)
 
-        assert response.status_code == HTTP_OK
-        assert response.headers[CONTENT_TYPE].startswith("application/json")
+            print(f"삭제된 schedule_id: {schedule_id}")
+            print(f"응답: {response.status_code}")
+
+            assert response.status_code == HTTP_OK
+            is_deleted = True
+            assert response.headers[CONTENT_TYPE].startswith("application/json")
+        finally:
+            if schedule_id and not is_deleted:
+                cleanup_response = delete_schedule(classroom_client, schedule_id, educator_classroom_id)
+                print(
+                    f"\nteardown: positive 테스트 일정 정리 schedule_id: {schedule_id} / "
+                    f"{cleanup_response.status_code}"
+                )
  
  
 # [교육자] 수업 일정 생성 - POST /schedule
