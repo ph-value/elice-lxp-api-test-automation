@@ -117,7 +117,7 @@ def api_timeout():
 
 
 # 로그인 API를 호출하여 세션키를 얻는 fixture입니다. 이 세션키는 이후 API 클라이언트에서 인증 헤더로 사용됩니다.
-@pytest.fixture(scope="session")
+@pytest.fixture(fixture="session")
 def auth_sessionkey(rest_api_base_url, login_email, login_password, org_name_short, api_timeout):
     auth_client = ApiClient(
         base_url=rest_api_base_url,
@@ -204,19 +204,10 @@ def classroom_client(classroom_api_base_url, auth_sessionkey, org_name_short, ap
     )
 
 
-@pytest.fixture
+@pytest.fixture(scope="function")
 def unauth_classroom_client(classroom_api_base_url, org_name_short, api_timeout):
     return ApiClient(
         base_url=classroom_api_base_url,
-        org_name_short=org_name_short,
-        timeout=api_timeout,
-    )
-
-
-@pytest.fixture
-def unauth_dashboard_client(dashboard_api_base_url, org_name_short, api_timeout):
-    return ApiClient(
-        base_url=dashboard_api_base_url,
         org_name_short=org_name_short,
         timeout=api_timeout,
     )
@@ -227,6 +218,15 @@ def dashboard_client(dashboard_api_base_url, auth_sessionkey, org_name_short, ap
     return ApiClient(
         base_url=dashboard_api_base_url,
         authorization=auth_sessionkey,
+        org_name_short=org_name_short,
+        timeout=api_timeout,
+    )
+
+
+@pytest.fixture(scope="function")
+def unauth_dashboard_client(dashboard_api_base_url, org_name_short, api_timeout):
+    return ApiClient(
+        base_url=dashboard_api_base_url,
         org_name_short=org_name_short,
         timeout=api_timeout,
     )
