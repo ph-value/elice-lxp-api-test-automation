@@ -24,10 +24,8 @@ def _make_summary() -> str:
  
 @pytest.fixture()
 def created_schedule_id(classroom_client, educator_classroom_id):
-    """일정 생성 후 GET으로 summary 매칭하여 schedule_id 반환"""
     summary = _make_summary()
- 
-    # 1. 일정 생성
+
     create_response = create_schedule(classroom_client, {
         "classroom_id": educator_classroom_id,
         "summary": summary,
@@ -35,8 +33,7 @@ def created_schedule_id(classroom_client, educator_classroom_id):
         "dt_end": CREATE_DT_END,
     })
     assert create_response.status_code == HTTP_OK, f"일정 생성 실패: {create_response.text}"
- 
-    # 2. 목록 조회 후 summary 매칭으로 schedule_id 확보
+
     list_response = get_schedule(classroom_client, {
         "classroom_id": educator_classroom_id,
         "dt_start_ge": DT_START_GE,
@@ -44,37 +41,80 @@ def created_schedule_id(classroom_client, educator_classroom_id):
         "count": SCHEDULE_COUNT,
     })
     assert list_response.status_code == HTTP_OK, f"일정 목록 조회 실패: {list_response.text}"
- 
+
     schedule_id = next(
         (s["id"] for s in list_response.json() if s["summary"] == summary),
         None,
     )
     assert schedule_id, f"생성된 일정을 목록에서 찾을 수 없습니다. summary: {summary}"
- 
-    # DEBUG
     print(f"생성된 일정 schedule_id: {schedule_id}")
+
+    yield schedule_id
+
+    # teardown: 테스트 성공/실패 관계없이 항상 데이터 정리
+    delete_response = delete_schedule(classroom_client, schedule_id, educator_classroom_id)
+    assert delete_response.status_code == HTTP_OK, (
+        f"teardown 일정 삭제 실패 schedule_id: {schedule_id} / "
+        f"status_code: {delete_response.status_code} / body: {delete_response.text}"
+    )
+    print(f"\nteardown: 일정 삭제 완료 schedule_id: {schedule_id}")
  
-    return schedule_id
  
- 
-# [교육자] 수업 일정 생성/삭제 - POST /schedule · DELETE /schedule/{schedule_id}
+# [교육자] 수업 일정 생성/삭제 - POST /schedule · DELETE /schedule/{schedule_id}        
 class TestEducatorCreateAndDeleteSchedulePositive:
     """정상 생성 및 삭제 - 교육자"""
- 
-    # 수업 일정 생성 및 삭제 - 교육자
-    def test_educator_create_and_delete_schedule(self, classroom_client, educator_classroom_id, created_schedule_id):
+
+    def test_educator_create_and_delete_schedule(self, classroom_client, educator_classroom_id):
         """
         [Positive] 교육자 권한으로 수업 일정 생성 후 삭제 API를 호출한다.
         사전 생성된 일정의 schedule_id로 요청했을 때 200 OK가 반환되는지 검증한다.
         """
-        response = delete_schedule(classroom_client, created_schedule_id, educator_classroom_id)
- 
-        # DEBUG
-        print(f"\n삭제된 schedule_id: {created_schedule_id}")
-        print(f"응답: {response.status_code}")
- 
-        assert response.status_code == HTTP_OK
-        assert response.headers[CONTENT_TYPE].startswith("application/json")
+        schedule_id = None
+        is_deleted = False
+
+        try:
+            # 1. 일정 생성
+            summary = _make_summary()
+            create_response = create_schedule(classroom_client, {
+                "classroom_id": educator_classroom_id,
+                "summary": summary,
+                "dt_start": CREATE_DT_START,
+                "dt_end": CREATE_DT_END,
+            })
+            assert create_response.status_code == HTTP_OK, f"일정 생성 실패: {create_response.text}"
+
+            # 2. 목록 조회 후 schedule_id 확보
+            list_response = get_schedule(classroom_client, {
+                "classroom_id": educator_classroom_id,
+                "dt_start_ge": DT_START_GE,
+                "dt_start_le": DT_START_LE,
+                "count": SCHEDULE_COUNT,
+            })
+            assert list_response.status_code == HTTP_OK, f"일정 목록 조회 실패: {list_response.text}"
+
+            schedule_id = next(
+                (s["id"] for s in list_response.json() if s["summary"] == summary),
+                None,
+            )
+            assert schedule_id, f"생성된 일정을 목록에서 찾을 수 없습니다. summary: {summary}"
+            print(f"\n생성된 일정 schedule_id: {schedule_id}")
+
+            # 3. 삭제
+            response = delete_schedule(classroom_client, schedule_id, educator_classroom_id)
+
+            print(f"삭제된 schedule_id: {schedule_id}")
+            print(f"응답: {response.status_code}")
+
+            assert response.status_code == HTTP_OK
+            is_deleted = True
+            assert response.headers[CONTENT_TYPE].startswith("application/json")
+        finally:
+            if schedule_id and not is_deleted:
+                cleanup_response = delete_schedule(classroom_client, schedule_id, educator_classroom_id)
+                print(
+                    f"\nteardown: positive 테스트 일정 정리 schedule_id: {schedule_id} / "
+                    f"{cleanup_response.status_code}"
+                )
  
  
 # [교육자] 수업 일정 생성 - POST /schedule
