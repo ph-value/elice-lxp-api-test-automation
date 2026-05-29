@@ -2,6 +2,7 @@ import random
 import pytest
  
 from part1_api_automation.constants import *
+from part1_api_automation.utils.api_client import ApiClient
 from utils.api_article import (
     get_articles,
     get_article_detail,
@@ -14,64 +15,83 @@ OTHER_USER_BOARD_ARTICLE_ID = 72622
 def _make_title() -> str:
     """테스트 데이터 식별용 랜덤값 포함 title 생성 예: [QA TEST] 12345678"""
     return f"[QA TEST] {random.randint(10000000, 99999999)}"
+
+
+def _make_rest_client(rest_api_base_url, auth_sessionkey, org_name_short, api_timeout):
+    return ApiClient(
+        base_url=rest_api_base_url,
+        authorization=auth_sessionkey,
+        org_name_short=org_name_short,
+        timeout=api_timeout,
+    )
  
  
 @pytest.fixture(scope="module")
-def student_created_article_id(rest_client, org_name_short, classroom_id):
+def student_created_article_id(rest_api_base_url, auth_sessionkey, org_name_short, api_timeout, classroom_id):
     """학습자 권한으로 게시글 신규 작성 후 board_article_id 반환"""
-    response = create_or_update_article(
-        rest_client,
-        org=org_name_short,
-        title=_make_title(),
-        content="테스트 내용",
-        is_secret=False,
-        classroom_id=classroom_id,
-    )
-    assert response.status_code == HTTP_OK, f"게시글 작성 실패: {response.text}"
-    board_article_id = response.json().get("board_article_id")
-    assert board_article_id, f"응답에 board_article_id가 없습니다: {response.json()}"
-
-    yield board_article_id
-
-    # teardown - 모든 테스트 종료 후 삭제
+    rest_client = _make_rest_client(rest_api_base_url, auth_sessionkey, org_name_short, api_timeout)
+    board_article_id = None
     try:
-        delete_response = delete_article(rest_client, org_name_short, board_article_id)
-        result = delete_response.json().get("_result", {})
-        if result.get("status") == "ok":
-            print(f"\nteardown: 게시글 삭제 완료 board_article_id: {board_article_id}")
-        else:
-            print(f"\nteardown: 게시글 삭제 실패 board_article_id: {board_article_id} / {result}")
-    except Exception as e:
-        print(f"\nteardown: 게시글 삭제 실패 board_article_id: {board_article_id} / {e}")
+        response = create_or_update_article(
+            rest_client,
+            org=org_name_short,
+            title=_make_title(),
+            content="테스트 내용",
+            is_secret=False,
+            classroom_id=classroom_id,
+        )
+        assert response.status_code == HTTP_OK, f"게시글 작성 실패: {response.text}"
+        board_article_id = response.json().get("board_article_id")
+        assert board_article_id, f"응답에 board_article_id가 없습니다: {response.json()}"
+
+        yield board_article_id
+    finally:
+        # teardown - 모든 테스트 종료 후 삭제
+        if board_article_id:
+            try:
+                delete_response = delete_article(rest_client, org_name_short, board_article_id)
+                result = delete_response.json().get("_result", {})
+                if result.get("status") == "ok":
+                    print(f"\nteardown: 게시글 삭제 완료 board_article_id: {board_article_id}")
+                else:
+                    print(f"\nteardown: 게시글 삭제 실패 board_article_id: {board_article_id} / {result}")
+            except Exception as e:
+                print(f"\nteardown: 게시글 삭제 실패 board_article_id: {board_article_id} / {e}")
+        rest_client.session.close()
  
  
 @pytest.fixture(scope="module")
-def educator_created_article_id(rest_client, org_name_short, educator_classroom_id):
+def educator_created_article_id(rest_api_base_url, auth_sessionkey, org_name_short, api_timeout, educator_classroom_id):
     """교육자 권한으로 게시글 신규 작성 후 board_article_id 반환"""
-    response = create_or_update_article(
-        rest_client,
-        org=org_name_short,
-        title=_make_title(),
-        content="테스트 내용",
-        is_secret=False,
-        classroom_id=educator_classroom_id,
-    )
-    assert response.status_code == HTTP_OK, f"게시글 작성 실패: {response.text}"
-    board_article_id = response.json().get("board_article_id")
-    assert board_article_id, f"응답에 board_article_id가 없습니다: {response.json()}"
-
-    yield board_article_id
-
-    # teardown - 모든 테스트 종료 후 삭제
+    rest_client = _make_rest_client(rest_api_base_url, auth_sessionkey, org_name_short, api_timeout)
+    board_article_id = None
     try:
-        delete_response = delete_article(rest_client, org_name_short, board_article_id)
-        result = delete_response.json().get("_result", {})
-        if result.get("status") == "ok":
-            print(f"\nteardown: 게시글 삭제 완료 board_article_id: {board_article_id}")
-        else:
-            print(f"\nteardown: 게시글 삭제 실패 board_article_id: {board_article_id} / {result}")
-    except Exception as e:
-        print(f"\nteardown: 게시글 삭제 실패 board_article_id: {board_article_id} / {e}")
+        response = create_or_update_article(
+            rest_client,
+            org=org_name_short,
+            title=_make_title(),
+            content="테스트 내용",
+            is_secret=False,
+            classroom_id=educator_classroom_id,
+        )
+        assert response.status_code == HTTP_OK, f"게시글 작성 실패: {response.text}"
+        board_article_id = response.json().get("board_article_id")
+        assert board_article_id, f"응답에 board_article_id가 없습니다: {response.json()}"
+
+        yield board_article_id
+    finally:
+        # teardown - 모든 테스트 종료 후 삭제
+        if board_article_id:
+            try:
+                delete_response = delete_article(rest_client, org_name_short, board_article_id)
+                result = delete_response.json().get("_result", {})
+                if result.get("status") == "ok":
+                    print(f"\nteardown: 게시글 삭제 완료 board_article_id: {board_article_id}")
+                else:
+                    print(f"\nteardown: 게시글 삭제 실패 board_article_id: {board_article_id} / {result}")
+            except Exception as e:
+                print(f"\nteardown: 게시글 삭제 실패 board_article_id: {board_article_id} / {e}")
+        rest_client.session.close()
  
 
 # [공통] 게시글 목록 조회 - GET /classroom/{classroom_id}/article
