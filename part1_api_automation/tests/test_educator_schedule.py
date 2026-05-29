@@ -52,14 +52,12 @@ def created_schedule_id(classroom_client, educator_classroom_id):
     yield schedule_id
 
     # teardown: 테스트 성공/실패 관계없이 항상 데이터 정리
-    try:
-        delete_response = delete_schedule(classroom_client, schedule_id, educator_classroom_id)
-        if delete_response.status_code == HTTP_OK:
-            print(f"\nteardown: 일정 삭제 완료 schedule_id: {schedule_id}")
-        else:
-            print(f"\nteardown: 일정 삭제 실패 schedule_id: {schedule_id} / {delete_response.status_code}")
-    except Exception as e:
-        print(f"\nteardown: 일정 삭제 오류 schedule_id: {schedule_id} / {e}")
+    delete_response = delete_schedule(classroom_client, schedule_id, educator_classroom_id)
+    assert delete_response.status_code == HTTP_OK, (
+        f"teardown 일정 삭제 실패 schedule_id: {schedule_id} / "
+        f"status_code: {delete_response.status_code} / body: {delete_response.text}"
+    )
+    print(f"\nteardown: 일정 삭제 완료 schedule_id: {schedule_id}")
  
  
 # [교육자] 수업 일정 생성/삭제 - POST /schedule · DELETE /schedule/{schedule_id}        
