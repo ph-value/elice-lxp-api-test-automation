@@ -174,59 +174,71 @@ def student_id(auth_sessionkey: str, org_name_short: str, api_timeout: float):
 
 
 # API 클라이언트 인스턴스를 생성하는 fixture들입니다. Base URL과 인증 정보를 전달하여 ApiClient 객체를 반환합니다
-@pytest.fixture(scope="session")
+@pytest.fixture(scope="function")
 def rest_client(rest_api_base_url, auth_sessionkey, org_name_short, api_timeout):
-    return ApiClient(
+    client = ApiClient(
         base_url=rest_api_base_url,
         authorization=auth_sessionkey,
         org_name_short=org_name_short,
         timeout=api_timeout,
     )
+    yield client
+    client.session.close()
 
 
-@pytest.fixture(scope="session")
+@pytest.fixture(scope="function")
 def course_client(course_api_base_url, auth_sessionkey, org_name_short, api_timeout):
-    return ApiClient(
+    client = ApiClient(
         base_url=course_api_base_url,
         authorization=auth_sessionkey,
         org_name_short=org_name_short,
         timeout=api_timeout,
     )
+    yield client
+    client.session.close()
 
 
-@pytest.fixture(scope="session")
+@pytest.fixture(scope="function")
 def classroom_client(classroom_api_base_url, auth_sessionkey, org_name_short, api_timeout):
-    return ApiClient(
+    client = ApiClient(
         base_url=classroom_api_base_url,
         authorization=auth_sessionkey,
         org_name_short=org_name_short,
         timeout=api_timeout,
     )
+    yield client
+    client.session.close()
 
 
-@pytest.fixture
+@pytest.fixture(scope="function")
 def unauth_classroom_client(classroom_api_base_url, org_name_short, api_timeout):
-    return ApiClient(
+    client = ApiClient(
         base_url=classroom_api_base_url,
         org_name_short=org_name_short,
         timeout=api_timeout,
     )
+    yield client
+    client.session.close()
 
 
-@pytest.fixture
-def unauth_dashboard_client(dashboard_api_base_url, org_name_short, api_timeout):
-    return ApiClient(
-        base_url=dashboard_api_base_url,
-        org_name_short=org_name_short,
-        timeout=api_timeout,
-    )
-
-
-@pytest.fixture(scope="session")
+@pytest.fixture(scope="function")
 def dashboard_client(dashboard_api_base_url, auth_sessionkey, org_name_short, api_timeout):
-    return ApiClient(
+    client = ApiClient(
         base_url=dashboard_api_base_url,
         authorization=auth_sessionkey,
         org_name_short=org_name_short,
         timeout=api_timeout,
     )
+    yield client
+    client.session.close()
+
+
+@pytest.fixture(scope="function")
+def unauth_dashboard_client(dashboard_api_base_url, org_name_short, api_timeout):
+    client = ApiClient(
+        base_url=dashboard_api_base_url,
+        org_name_short=org_name_short,
+        timeout=api_timeout,
+    )
+    yield client
+    client.session.close()
