@@ -1,4 +1,4 @@
-﻿username,access_token
+﻿csv_username,access_token
 load_user_1,REPLACE_WITH_ACCESS_TOKEN_1
 load_user_2,REPLACE_WITH_ACCESS_TOKEN_2
 load_user_3,REPLACE_WITH_ACCESS_TOKEN_3
