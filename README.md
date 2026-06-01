@@ -1,183 +1,156 @@
 # elice-lxp-api-test-automation
 
-## 1. 프로젝트 소개
+Elice LXP API 자동화 테스트와 부하 테스트 결과 분석 자료를 관리하는 저장소입니다.
 
-Elice LXP API 테스트 자동화와 부하 테스트 결과 분석 자료를 관리하는 저장소입니다.
+## Team 2 Info
 
-이 저장소는 크게 두 영역으로 구성되어 있습니다.
+- 이혜지(팀장): 
+  - Part 1: API 자동화 프로젝트의 공통 실행 구조 설계 및 정리
+  - Part 1: 클래스 홈·교육자 대시보드 영역의 접근 제어 시나리오 작성
+  - Part 1: pytest-html 리포트 개선 및 GitLab CI 파이프라인 구성
+  - Part 2: 분석 코드의 패키지 구조 정리와 실행 가이드 작성
+- 김현갑: 
+  - Part 1: 학습자·교육자 학습 과목, 단원, 강의 자료 영역의 검증 시나리오 작성
+  - Part 1: 학습 현황 대시보드와 교육자 과목 추가 흐름 검증
+  - Part 1: 필수 파라미터 누락, 잘못된 ID 등 예외 케이스 정리
+  - Part 1: 테스트 설명 문구와 시나리오 문서화 보완
+- 유호선: 
+  - Part 1: 게시판, 수업 일정, 과목 소개 영역의 검증 시나리오 작성
+  - Part 1: 공통 API 호출 헬퍼 정리와 테스트 데이터 정리 흐름 보완
+  - Part 2: 부하 테스트 결과 데이터 전처리 및 성능 지표 분석
+  - Part 2: TPS, 응답 시간, 안정성 분석 스크립트와 산출물 구조 정리
 
-- `part1_api_automation`: Python, pytest, requests 기반 API 자동화 테스트 입니다.
-- `part2_load_analysis`: 부하 테스트 결과 데이터를 분석하여 응답 시간, 처리량, 에러율 등 주요 성능 지표를 확인하고 병목 가능성을 정리하는 파트입니다.
+## Overview
 
-### 사용 기술
+이 저장소는 두 영역으로 구성되어 있습니다.
 
-- Python
-- pytest
-- requests
-- python-dotenv
-- pytest-html
+- `part1_api_automation`: Python, pytest, requests 기반으로 Elice LXP의 학생/교육자/공통 주요 API를 권한별, 시나리오별로 검증하는 자동화 테스트
+- `part2_load_analysis`: 부하 테스트 결과 데이터를 기반으로 응답 시간, 처리량, 오류율 등 성능 지표를 분석하는 자료
 
-## 2. 테스트 범위
+## How to Run (Part 1 - API Automation)
 
-현재 API 자동화 테스트 범위는 `part1_api_automation/tests`에 작성된 테스트를 기준으로 합니다.
-
-- 클래스 홈 대시보드 수업 일정 조회
-- 수업 일정 목록 조회
-- 날짜별 수업 일정 조회
-- 학습 과목 목록 조회
-- 필수 파라미터 누락 시 오류 응답 검증
-
-
-주요 검증 항목은 다음과 같습니다.
-
-- API 응답 상태 코드
-- 응답 `Content-Type`
-- 응답 body의 기본 자료형
-- 응답 body 내 필수 필드 존재 여부
-- 필수 파라미터 누락 시 예상 오류 코드 반환 여부
-
-## 3. 프로젝트 구조
-
-```text
-elice-lxp-api-test-automation/
-  README.md
-  docs/
-    pytest-html-reporting.md
-  part1_api_automation/
-    conftest.py
-    constants.py
-    pytest.ini
-    requirements.txt
-    tests/
-      test_common_class_home.py
-      test_common_schedule.py
-      test_educator_schedule.py
-      test_student_class_study_list.py
-    utils/
-      api_client.py
-      api_schedule.py
-  part2_load_analysis/
-    data/
-      team2_results/
-      team3_results/
-```
-
-## 4. 설치 방법
-
-Windows PowerShell 기준:
-
-```powershell
-python -m venv .venv
-.\.venv\Scripts\Activate.ps1
-pip install -r part1_api_automation\requirements.txt
-```
-
-macOS 또는 Linux 기준:
-
-```bash
-python -m venv .venv
-source .venv/bin/activate
-pip install -r part1_api_automation/requirements.txt
-```
-
-테스트 실행 전 `part1_api_automation/.env` 파일을 만들고 필요한 환경변수를 설정합니다.
-
-```env
-BASE_URL_CLASSROOM=https://example.com
-BASE_URL_REST=https://example.com
-BASE_URL_COURSE=https://example.com
-BASE_URL_DASHBOARD=https://example.com
-CLASSROOM_ID=12345
-EDUCATOR_CLASSROOM_ID=67890
-LOGIN_EMAIL=user@example.com
-LOGIN_PASSWORD=password
-ELICE_ORG_NAME_SHORT=example-org
-API_TIMEOUT=15
-```
-
-민감 정보가 포함된 `.env` 파일은 Git 추적 대상에서 제외됩니다.
-
-## 5. 실행 방법
-
-`part1_api_automation` 디렉터리에서 pytest를 실행합니다.
+API 자동화 테스트는 `part1_api_automation` 디렉터리에서 실행합니다.
 
 ```powershell
 cd part1_api_automation
+pip install -r requirements.txt
 pytest
 ```
 
-특정 테스트 파일만 실행하려면 다음과 같이 실행합니다.
+HTML 리포트와 JUnit 리포트를 함께 생성하려면 다음 명령을 사용합니다.
 
 ```powershell
-pytest tests/test_common_schedule.py
+pytest --html=part1_api_automation/reports/report.html --self-contained-html --junitxml=part1_api_automationreports/junit.xml
 ```
 
-`pytest.ini` 설정에 따라 테스트 파일은 `tests` 디렉터리의 `test_*.py` 패턴을 기준으로 수집됩니다.
+테스트 실행 전 다음 환경변수를 설정해야 합니다. 로컬에서는 `part1_api_automation/.env` 파일을 사용할 수 있고, CI에서는 GitLab CI/CD Variables로 주입합니다.
 
-## 6. 리포트 확인 방법
+```env
+BASE_URL_CLASSROOM=https://...
+BASE_URL_REST=https://...
+BASE_URL_COURSE=https://...
+BASE_URL_DASHBOARD=https://...
+CLASSROOM_ID=...
+EDUCATOR_CLASSROOM_ID=...
+LOGIN_EMAIL=...
+LOGIN_PASSWORD=...
+API_TIMEOUT=15
+API_MIN_REQUEST_INTERVAL=0.5
+API_MAX_CONCURRENT_REQUESTS=1
+```
 
-HTML 리포트가 필요하면 다음 명령을 사용합니다.
+민감 정보가 포함된 `.env`, 계정, 토큰, 비밀번호는 Git에 커밋하지 않습니다.
+
+상세 내용은 [`part1_api_automation/README.md`](./part1_api_automation/README.md)를 참고하세요.
+
+## How to Run (Part 2 - Load Analysis)
+
+Part 2 실행 흐름은 현재 정리 중입니다. 
+
+아래 명령은 현재 저장소 구조 기준의 기본 실행 가이드이며, 상세 내용은 [`part2_load_analysis/README.md`](./part2_load_analysis/README.md)를 참고하세요.
+
+저장소 루트 디렉터리에서 의존성을 설치합니다.
 
 ```powershell
-cd part1_api_automation
-pytest --html=reports/report.html --self-contained-html
+pip install -r part2_load_analysis/requirements.txt
 ```
 
-테스트 완료 후 생성된 리포트는 다음 경로에서 확인합니다.
+부하 테스트 결과 데이터를 병합합니다.
 
-```text
-part1_api_automation/reports/report.html
+```powershell
+python -m part2_load_analysis.main
 ```
 
-`reports/` 디렉터리는 테스트 산출물 경로이며 Git 추적 대상에서 제외됩니다.
+성능 지표별 분석 스크립트를 실행합니다.
 
-pytest-html 기반 리포트 설정, API 테스트 리포트에 포함할 정보, 민감 정보 마스킹 기준은 [`docs/pytest-html-reporting.md`](docs/pytest-html-reporting.md)에 정리되어 있습니다.
+```powershell
+python -m part2_load_analysis.scripts.run_tps
+python -m part2_load_analysis.scripts.run_latency
+python -m part2_load_analysis.scripts.run_stability
+```
 
-## 7. 테스트 설계 기준
+분석 산출물은 `part2_load_analysis/output/`에 생성되며, 요약 리포트는 `part2_load_analysis/reports/load_analysis_report.md`에서 확인합니다.
 
-테스트 대상 API는 API_spec 문서와 개발자도구 Network 탭에서 확인한 실제 화면 호출 API를 기준으로 선정했습니다.
+## Part 2 Analysis Summary [WIP]
 
-### 우선순위 판단 기준
+100명 부하 데이터 기준 가장 느린 API는 3팀의 `Auth` API로 평균 응답 시간이 459.00ms였습니다. 전체 처리량 합계는 2팀이 가장 높았고, 안정성 측면에서는 2팀의 `5. 재응시` API가 변동계수 기준 주요 관찰 대상으로 확인되었습니다.
 
-- 클래스 홈, 학습 과목, 수업 일정 등 핵심 화면 구성에 필요한 API
-- 사용자 역할 또는 권한에 따라 응답 차이가 발생할 수 있는 API
-- 필수 파라미터 누락 시 오류 검증이 가능한 API
-- 반복 실행해도 운영 데이터에 영향을 주지 않는 조회성 API
-- 응답 구조와 주요 필드 검증이 가능한 API
+1,000명 부하 테스트 시나리오는 `part2_load_analysis/jmeter_draft` 폴더를 참조하세요.
 
-## 8. 결과 요약
+상세 분석 결과는 `part2_load_analysis/reports/load_analysis_report.md`에 정리되어 있습니다.
 
-Part 1 API 테스트 자동화에서는 주요 화면 흐름에 사용되는 API를 대상으로 정상 요청과 필수 파라미터 누락 케이스를 중심으로 검증했습니다.
+## Bug Report Summary [WIP]
 
-테스트 실행 결과는 pytest-html을 통해 HTML 리포트로 생성되며, `reports/report.html`에서 확인할 수 있습니다.
+자동화 테스트 중 다음 크리티컬 권한 이슈를 확인했습니다.
 
-테스트 실행 결과는 다음과 같습니다.
+- 무권한 `classroom_id`로 교육자 대시보드 API를 호출했을 때 `403 Forbidden`이 기대되지만 현재 `200 OK`가 반환됩니다.
+- 영향 범위: 학습 과목 수 조회, 학습 과목 조회, 클래스 학습현황 그래프 조회 API
+- 관련 테스트: `part1_api_automation/tests/test_educator_class_home.py`
 
-- 총 테스트 케이스 수: 00개
-- Passed: 00개
-- Failed: 00개
-- Skipped: 00개
+해당 테스트는 현재 동작을 기록하기 위해 `pytest.mark.xfail`로 관리하고 있습니다.
 
-## 9. 주의사항
+## Safety Design (운영 서비스 보호 설계)
 
-본 테스트는 제공된 계정과 테스트 환경을 기준으로 작성되었습니다.  
-실행 전 `.env` 또는 설정 파일에 필요한 base URL, 로그인 계정, classroom_id 등의 값이 올바르게 설정되어 있는지 확인해야 합니다.
+본 자동화는 운영 서비스에 불필요한 부하나 데이터 변경을 만들지 않도록 다음 원칙으로 설계했습니다.
 
-테스트 실행 시 다음 사항에 주의합니다.
+### 자가 점검
 
-- 실제 운영 데이터에 영향을 줄 수 있는 생성/수정/삭제 API는 자동화 대상에서 제외하거나 별도 확인 후 실행
-- 세션키, 계정 정보 등 민감 정보는 코드에 직접 작성하지 않음
-- 권한 검증 테스트는 계정 권한과 역할 조건에 따라 결과가 달라질 수 있음
-- 테스트 실행 환경에 따라 응답 데이터 개수나 일부 필드 값은 달라질 수 있음
+| 항목 | 답안 |
+|---|---|
+| 동시성 통제 | pytest 기본 실행 방식에 따라 병렬 실행을 사용하지 않으며, `ApiClient`가 `API_MAX_CONCURRENT_REQUESTS` 기준으로 단일 Python 프로세스 안에서 동시에 활성화되는 요청 수를 제한합니다. 기본값은 1입니다. |
+| 호출 빈도 상한 | `ApiClient`가 실제 요청 직전에 `API_MIN_REQUEST_INTERVAL` 기준으로 요청 간 최소 간격을 강제합니다. 기본값은 0.5초이며, 여러 `ApiClient` 인스턴스가 번갈아 호출되어도 공통 제한을 적용합니다. |
+| 재시도 정책 | no-retry 정책을 채택합니다. `ApiClient`는 `5xx` 응답을 받더라도 자동 재호출하지 않고 실패 응답을 그대로 노출해, 서버 불안정 상황에서 추가 부하가 발생하지 않도록 합니다. |
+| 실행 시점 | 이 프로젝트는 Part 1 API 자동화와 Part 2 부하 테스트 결과 분석으로 구성되어 있습니다. pytest 기반 자동화 대상은 `part1_api_automation`이며, `part2_load_analysis`는 성능 테스트 결과를 분석하는 영역이므로 pytest 실행 대상과 연관이 없습니다. GitLab CI 파이프라인은 `part1_api_automation/**/*`에 변경 사항이 있고 dev 브랜치를 대상으로 하는 Merge Request가 생성된 경우에만 전체 API 테스트를 실행하도록 제한합니다. 불필요한 push마다 Production 대상 API 테스트가 반복 실행되지 않도록 하며, 테스트 코드 개발 중에는 변경 중인 테스트 파일 또는 관련 테스트 함수만 부분 실행해 반복 검증이 전체 Production API 호출로 확대되지 않도록 했습니다. |
 
-## 10. 개선 예정 사항
+### 설계 근거와 한계
 
-현재는 핵심 화면 흐름에 사용되는 조회성 API를 우선으로 자동화했습니다.  
-추후에는 테스트 안정성과 검증 범위를 높이기 위해 다음 항목을 개선할 예정입니다.
+- 모든 API 요청에는 `API_TIMEOUT`을 적용해 응답 지연 상황에서 테스트가 무기한 대기하지 않도록 했습니다. 기본값은 15초이며, 환경변수로 조정할 수 있습니다.
+- 모든 API 요청은 `ApiClient.request()`에서 rate limit을 통과한 뒤 실행됩니다. 이 제한은 테스트 케이스별 호출 수가 늘어나거나 여러 base URL용 클라이언트가 함께 사용되더라도 운영 서비스로 향하는 요청 속도를 낮추기 위한 안전장치입니다.
+- `API_MIN_REQUEST_INTERVAL`은 요청 시작 간 최소 간격입니다. 기본값 0.5초는 기능 검증 속도를 크게 해치지 않으면서 순간 호출 집중을 줄이기 위한 보수적인 값이며, `0`으로 설정하면 제한을 해제할 수 있습니다.
+- `API_MAX_CONCURRENT_REQUESTS`는 동시에 활성화될 수 있는 요청 수 상한입니다. 기본값 1은 현재 순차 실행 정책을 코드 차원에서도 강제하기 위한 값입니다. 현재 pytest 기본 실행에서는 대부분 즉시 통과하지만, 향후 하나의 테스트나 공통 유틸 안에서 `ThreadPoolExecutor`, `threading.Thread` 같은 스레드 기반 병렬 API 호출이 추가될 경우 응답 대기 중인 요청이 여러 개 쌓이지 않도록 보호합니다.
+- 이 동시성 제한은 단일 Python 프로세스 안에서 동작합니다. `pytest-xdist`처럼 여러 프로세스로 테스트를 병렬 실행하는 경우에는 프로세스 간 세마포어가 공유되지 않으므로, 해당 실행 방식은 별도 승인과 프로세스 간 제한 장치가 있을 때만 사용해야 합니다.
+- Part 1 API 자동화는 부하 테스트나 장애 회복성 검증이 아니라 Production 환경 대상 기능 검증을 목적으로 합니다. 따라서 `5xx` 응답은 운영 서비스 불안정 신호로 간주하고, `ApiClient`는 이를 자동 재시도로 복구하려 하지 않고 그대로 반환합니다. 테스트 중 `500 Internal Server Error` 또는 실제 서비스 접속 지연이 확인되면 실행을 즉시 중단하고 보고합니다.
+- no-retry 정책은 일시적인 장애로 테스트가 실패할 가능성을 감수하더라도, 자동화 코드가 장애 상황에서 반복 호출을 만들어 운영 서비스를 더 악화시키지 않도록 하기 위한 선택입니다.
+- GitLab CI는 `part1_api_automation/**/*`에 변경 사항이 있고 dev 대상 Merge Request가 생성된 경우에만 전체 테스트를 실행하도록 제한합니다. 이 저장소의 Part 2는 부하 테스트 결과 분석 자료이며 pytest 기반 API 자동화 실행 대상이 아닙니다. 불필요한 push마다 Production 대상 API 테스트가 반복 실행되지 않도록 하며, 테스트 코드 개발 중에는 변경 중인 테스트 파일 또는 관련 테스트 함수만 부분 실행해 반복 검증 과정의 호출량을 줄입니다.
+- 인증 정보와 대상 URL은 환경변수로 주입합니다. 코드에 계정, 비밀번호, 토큰을 하드코딩하지 않아 실행 환경별로 접근 범위를 분리할 수 있습니다.
+- 쓰기, 수정, 삭제 요청은 테스트 데이터에 한해 실행하는 것을 원칙으로 합니다. 다만 실제 운영 환경을 대상으로 실행하면 데이터 변경 가능성이 있으므로 승인된 계정과 테스트용 데이터가 준비된 경우에만 실행해야 합니다.
+- 자동 재시도와 병렬 실행을 의도적으로 사용하지 않아 장애 상황에서 호출 폭증을 만들 가능성을 낮췄습니다. 반대로 대규모 동시성 검증은 이 자동화의 목적이 아니며, 별도의 승인된 부하 테스트 시나리오에서만 수행해야 합니다.
 
-- 응답 스키마 검증 강화
-- 권한별 계정 조건을 분리한 Permission Test 보완
-- 테스트 데이터 fixture 분리 및 재사용성 개선
-- 실패 케이스 발생 시 요청/응답 로그 저장 방식 개선
-- GitLab CI 연동을 통한 테스트 실행 및 HTML 리포트 생성 자동화
-- API_spec 문서와 실제 화면 호출 API 간 차이 목록 정리
+## 주요 파일 및 디렉터리
+
+| 경로 | 설명 |
+|---|---|
+| `part1_api_automation/README.md` | Part 1 API 자동화 테스트 실행 가이드 |
+| `part1_api_automation/tests/` | 학생, 교육자, 공통 권한별 API 자동화 테스트 케이스 |
+| `part1_api_automation/utils/` | API 요청 공통 클라이언트와 기능별 API 호출 헬퍼 |
+| `part1_api_automation/conftest.py` | 테스트 환경변수 로드, 인증 세션 생성, 공통 fixture 및 pytest-html 리포트 설정 |
+| `part1_api_automation/reports/` | API 자동화 테스트 리포트 산출물 생성 위치 |
+| `part2_load_analysis/README.md` | Part 2 부하 테스트 결과 분석 실행 가이드 |
+| `part2_load_analysis/data/` | 팀별 부하 테스트 결과 원본 데이터 |
+| `part2_load_analysis/src/` | 부하 테스트 결과 로드, 전처리, 지표 분석 로직 |
+| `part2_load_analysis/scripts/` | TPS, 응답 시간, 안정성 분석 실행 스크립트 |
+| `part2_load_analysis/output/` | 병합 데이터와 분석 그래프 산출물 생성 위치 |
+| `part2_load_analysis/reports/` | 부하 테스트 분석 리포트 |
+| `part2_load_analysis/jmeter_draft/` | 1,000명 부하 테스트 시나리오 참조 위치 |
+| `.gitlab-ci.yml` | GitLab CI 기반 API 테스트 자동화 설정 |
+| `docs/` | 테스트 리포트 등 보조 문서 |
