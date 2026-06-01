@@ -40,7 +40,7 @@ pytest
 HTML 리포트와 JUnit 리포트를 함께 생성하려면 다음 명령을 사용합니다.
 
 ```powershell
-pytest --html=reports/report.html --self-contained-html --junitxml=reports/junit.xml
+pytest --html=part1_api_automation/reports/report.html --self-contained-html --junitxml=reports/junit.xml
 ```
 
 테스트 실행 전 다음 환경변수를 설정해야 합니다. 로컬에서는 `part1_api_automation/.env` 파일을 사용할 수 있고, CI에서는 GitLab CI/CD Variables로 주입합니다.
