@@ -65,3 +65,5 @@ desktop.ini
 .cache/
 tmp/
 temp/
+
+part2_load_analysis/output/

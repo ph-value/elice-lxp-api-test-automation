@@ -16,6 +16,7 @@ load_dotenv(ENV_PATH)
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
+from part1_api_automation.constants import ACCOUNT_API_BASE_URL, CONTENT_TYPE, HTTP_OK, ACCOUNT_ME_PATH, STUDENT_ORG_NAME_SHORT
 from part1_api_automation.utils.api_client import ApiClient
 from part1_api_automation.utils.pytest_html_report import (
     add_report_extras,
@@ -25,7 +26,6 @@ from part1_api_automation.utils.pytest_html_report import (
 
 
 hide_capture_output = False
-
 
 # pytest-html 리포트 메타데이터와 출력 옵션을 설정합니다.
 def pytest_configure(config):
@@ -114,7 +114,7 @@ def login_password():
 
 @pytest.fixture(scope="session")
 def org_name_short():
-    return _get_required_env("ELICE_ORG_NAME_SHORT")
+    return STUDENT_ORG_NAME_SHORT
 
 
 @pytest.fixture(scope="session")
@@ -149,42 +149,102 @@ def auth_sessionkey(rest_api_base_url, login_email, login_password, org_name_sho
     return f"Bearer {sessionkey}"
 
 
-# API 클라이언트 인스턴스를 생성하는 fixture들입니다. Base URL과 인증 정보를 전달하여 ApiClient 객체를 반환합니다
+# account/me API를 호출하여 현재 로그인한 학습자 id를 얻는 fixture입니다.
 @pytest.fixture(scope="session")
+def student_id(auth_sessionkey: str, org_name_short: str, api_timeout: float):
+    """
+    account/me API에서 현재 로그인한 학습자 id를 조회한다.
+    """
+    account_client = ApiClient(
+        base_url=ACCOUNT_API_BASE_URL,
+        authorization=auth_sessionkey,
+        org_name_short=org_name_short,
+        timeout=api_timeout,
+    )
+
+    response = account_client.get(ACCOUNT_ME_PATH)
+
+    if response.status_code != HTTP_OK:
+        print(f"\n요청 주소: {account_client._build_url(ACCOUNT_ME_PATH)}")
+        print(f"응답 내용: {response.text}")
+
+    assert response.status_code == HTTP_OK
+    assert response.headers[CONTENT_TYPE].startswith("application/json")
+
+    data = response.json()
+    assert isinstance(data, dict), "응답 데이터가 dict 형식이 아닙니다."
+    assert "id" in data, "응답 데이터에 id가 없습니다."
+    assert isinstance(data["id"], int), "id 값이 정수 형식이 아닙니다."
+
+    return data["id"]
+
+
+# API 클라이언트 인스턴스를 생성하는 fixture들입니다. Base URL과 인증 정보를 전달하여 ApiClient 객체를 반환합니다
+@pytest.fixture(scope="function")
 def rest_client(rest_api_base_url, auth_sessionkey, org_name_short, api_timeout):
-    return ApiClient(
+    client = ApiClient(
         base_url=rest_api_base_url,
         authorization=auth_sessionkey,
         org_name_short=org_name_short,
         timeout=api_timeout,
     )
+    yield client
+    client.session.close()
 
 
-@pytest.fixture(scope="session")
+@pytest.fixture(scope="function")
 def course_client(course_api_base_url, auth_sessionkey, org_name_short, api_timeout):
-    return ApiClient(
+    client = ApiClient(
         base_url=course_api_base_url,
         authorization=auth_sessionkey,
         org_name_short=org_name_short,
         timeout=api_timeout,
     )
+    yield client
+    client.session.close()
 
 
-@pytest.fixture(scope="session")
+@pytest.fixture(scope="function")
 def classroom_client(classroom_api_base_url, auth_sessionkey, org_name_short, api_timeout):
-    return ApiClient(
+    client = ApiClient(
         base_url=classroom_api_base_url,
         authorization=auth_sessionkey,
         org_name_short=org_name_short,
         timeout=api_timeout,
     )
+    yield client
+    client.session.close()
 
 
-@pytest.fixture(scope="session")
+@pytest.fixture(scope="function")
+def unauth_classroom_client(classroom_api_base_url, org_name_short, api_timeout):
+    client = ApiClient(
+        base_url=classroom_api_base_url,
+        org_name_short=org_name_short,
+        timeout=api_timeout,
+    )
+    yield client
+    client.session.close()
+
+
+@pytest.fixture(scope="function")
 def dashboard_client(dashboard_api_base_url, auth_sessionkey, org_name_short, api_timeout):
-    return ApiClient(
+    client = ApiClient(
         base_url=dashboard_api_base_url,
         authorization=auth_sessionkey,
         org_name_short=org_name_short,
         timeout=api_timeout,
     )
+    yield client
+    client.session.close()
+
+
+@pytest.fixture(scope="function")
+def unauth_dashboard_client(dashboard_api_base_url, org_name_short, api_timeout):
+    client = ApiClient(
+        base_url=dashboard_api_base_url,
+        org_name_short=org_name_short,
+        timeout=api_timeout,
+    )
+    yield client
+    client.session.close()

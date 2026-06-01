@@ -3,9 +3,7 @@ import pytest
 from part1_api_automation.constants import *
 from utils.api_schedule import (
     get_schedule,
-    get_schedule_missing_param,
-    get_schedule_by_date,
-    get_schedule_by_date_missing_param,
+    get_schedule_by_date
 )
  
  
@@ -26,7 +24,12 @@ class TestCommonGetSchedulePositive:
         필수 파라미터를 모두 전달했을 때 200 OK와 일정 목록이 반환되는지 검증한다.
         """
         cid = request.getfixturevalue(cid_fixture)
-        response = get_schedule(classroom_client, cid, DT_START_GE, DT_START_LE, SCHEDULE_COUNT)
+        response = get_schedule(classroom_client, {
+            CLASSROOM_ID: cid,
+            "dt_start_ge": DT_START_GE,
+            "dt_start_le": DT_START_LE,
+            "count": SCHEDULE_COUNT,
+        })
  
         assert response.status_code == HTTP_OK
         assert response.headers[CONTENT_TYPE].startswith("application/json")
@@ -58,6 +61,7 @@ class TestCommonGetScheduleNegative:
         ],
         ids=["missing_classroom_id", "missing_dt_start_ge", "missing_dt_start_le", "missing_count"],
     )
+        
     def test_common_get_schedule_missing_required_param(
         self, request, classroom_client, cid_fixture, missing_param, base_params
     ):
@@ -66,14 +70,14 @@ class TestCommonGetScheduleNegative:
         필수 파라미터를 하나씩 누락했을 때 422 Unprocessable Entity가 반환되는지 검증한다.
         """
         cid = request.getfixturevalue(cid_fixture)
-
+ 
         if missing_param != CLASSROOM_ID:
             params = {CLASSROOM_ID: cid, **base_params}
         else:
             params = base_params
-
-        response = get_schedule_missing_param(classroom_client, params)
-
+ 
+        response = get_schedule(classroom_client, params)
+ 
         assert response.status_code == HTTP_UNPROCESSABLE_ENTITY
  
 
@@ -89,11 +93,10 @@ class TestCommonGetScheduleBoundary:
         200 OK 또는 빈 목록이 반환되는지 검증한다.
         """
         cid = request.getfixturevalue(cid_fixture)
-        same_dt = "2026-05-18T00:00:00.000Z"
-        response = get_schedule_missing_param(classroom_client, {
+        response = get_schedule(classroom_client, {
             CLASSROOM_ID: cid,
-            "dt_start_ge": same_dt,
-            "dt_start_le": same_dt,
+            "dt_start_ge": DT_START_GE,
+            "dt_start_le": DT_START_GE, 
             "count": SCHEDULE_COUNT,
         })
  
@@ -102,39 +105,40 @@ class TestCommonGetScheduleBoundary:
  
     @pytest.mark.parametrize("cid_fixture", ["classroom_id", "educator_classroom_id"])
  
-    # 수업 일정 목록 조회 - dt_start_ge > dt_start_le (역전)
+        # 수업 일정 목록 조회 - dt_start_ge > dt_start_le (역전)
     def test_common_get_schedule_inverted_dt_start(self, request, classroom_client, cid_fixture):
         """
         [Permission/Boundary] dt_start_ge가 dt_start_le보다 클 때 API를 호출한다.
         409 Conflict가 반환되는지 검증한다.
         """
         cid = request.getfixturevalue(cid_fixture)
-        response = get_schedule_missing_param(classroom_client, {
+        response = get_schedule(classroom_client, {
             CLASSROOM_ID: cid,
-            "dt_start_ge": "2026-05-23T14:59:59.999Z",
-            "dt_start_le": "2026-05-17T15:00:00.000Z",
+            "dt_start_ge": DT_START_LE,
+            "dt_start_le": DT_START_GE, 
             "count": SCHEDULE_COUNT,
         })
  
         assert response.status_code == HTTP_CONFLICT
  
     @pytest.mark.parametrize("cid_fixture", ["classroom_id", "educator_classroom_id"])
- 
-    # 수업 일정 목록 조회 - count=0
+        
+     # 수업 일정 목록 조회 - count=0
     def test_common_get_schedule_count_zero(self, request, classroom_client, cid_fixture):
         """
         [Permission/Boundary] count=0으로 API를 호출한다.
         409 Conflict가 반환되는지 검증한다.
         """
         cid = request.getfixturevalue(cid_fixture)
-        response = get_schedule_missing_param(classroom_client, {
+        response = get_schedule(classroom_client, {
             CLASSROOM_ID: cid,
             "dt_start_ge": DT_START_GE,
             "dt_start_le": DT_START_LE,
-            "count": 0,
+            "count": 0
         })
  
         assert response.status_code == HTTP_CONFLICT
+ 
  
     @pytest.mark.parametrize("cid_fixture", ["classroom_id", "educator_classroom_id"])
  
@@ -145,11 +149,11 @@ class TestCommonGetScheduleBoundary:
         409 Conflict가 반환되는지 검증한다.
         """
         cid = request.getfixturevalue(cid_fixture)
-        response = get_schedule_missing_param(classroom_client, {
+        response = get_schedule(classroom_client, {
             CLASSROOM_ID: cid,
             "dt_start_ge": DT_START_GE,
             "dt_start_le": DT_START_LE,
-            "count": 51,
+            "count": 51
         })
  
         assert response.status_code == HTTP_CONFLICT 
@@ -166,7 +170,10 @@ class TestCommonGetScheduleByDatePositive:
         필수 파라미터를 모두 전달했을 때 200 OK와 해당 날짜 일정 목록이 반환되는지 검증한다.
         """
         cid = request.getfixturevalue(cid_fixture)
-        response = get_schedule_by_date(classroom_client, cid, BY_DATE)
+        response = get_schedule_by_date(classroom_client, {
+            CLASSROOM_ID: cid,
+            DATE: BY_DATE,
+        })
  
         assert response.status_code == HTTP_OK
         assert response.headers[CONTENT_TYPE].startswith("application/json")
@@ -205,7 +212,7 @@ class TestCommonGetScheduleByDateNegative:
         else:
             params = base_params
  
-        response = get_schedule_by_date_missing_param(classroom_client, params)
+        response = get_schedule_by_date(classroom_client, params)
  
         assert response.status_code == HTTP_UNPROCESSABLE_ENTITY
         
@@ -232,7 +239,7 @@ class TestCommonGetScheduleByDateBoundary:
         """
         cid = request.getfixturevalue(cid_fixture)
  
-        response = get_schedule_by_date_missing_param(classroom_client, {
+        response = get_schedule_by_date(classroom_client, {
             CLASSROOM_ID: cid,
             DATE: invalid_date,
         })

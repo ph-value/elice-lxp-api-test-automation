@@ -15,7 +15,11 @@ class TestClassHomeDashboardScheduleSummary:
     PATH = "/schedule/summary"
 
     # 수업 일정-일주일 조회
-    def test_positive(self, classroom_client, classroom_id):
+    def test_returns_schedule_summary_days_when_required_params_are_valid(
+        self,
+        classroom_client,
+        classroom_id,
+    ):
         """
         [Positive] 클래스 홈 대시보드의 수업 일정-일주일 API를 호출한다.
         필수 파라미터를 모두 전달했을 때 200 OK와 수업 일정 데이터가 반환되는지 검증한다.
@@ -65,7 +69,7 @@ class TestClassHomeDashboardScheduleSummaryNegative:
         ],
         ids=["missing_classroom_id", "missing_date_start", "missing_date_end"],
     )
-    def test_missing_required_param(
+    def test_returns_422_when_required_param_is_missing(
         self,
         classroom_client,
         classroom_id,
@@ -102,7 +106,12 @@ class TestClassHomeDashboardScheduleSummaryNegative:
         ],
         ids=["invalid_date_start", "invalid_date_end"],
     )
-    def test_invalid_date(self, classroom_client, classroom_id, invalid_params):
+    def test_returns_422_when_date_param_is_invalid(
+        self,
+        classroom_client,
+        classroom_id,
+        invalid_params,
+    ):
         """
         [Negative] 클래스 홈 대시보드의 수업 일정-일주일 API를 호출한다.
         잘못된 날짜 형식을 전달했을 때 422 Unprocessable Entity가 반환되는지 검증한다.
@@ -116,7 +125,11 @@ class TestClassHomeDashboardScheduleSummaryNegative:
 
         assert response.status_code == HTTP_UNPROCESSABLE_ENTITY
 
-    def test_inverted_date_range(self, classroom_client, classroom_id):
+    def test_returns_409_when_date_start_is_after_date_end(
+        self,
+        classroom_client,
+        classroom_id,
+    ):
         """
         [Negative] 클래스 홈 대시보드의 수업 일정-일주일 API를 호출한다.
         date_start가 date_end보다 클 때 409 Conflict가 반환되는지 검증한다.
@@ -138,7 +151,11 @@ class TestClassHomeDashboardScheduleToday:
     PATH = "/schedule/by_date"
 
     # 수업 일정-오늘 조회
-    def test_positive(self, classroom_client, classroom_id):
+    def test_returns_today_schedule_list_when_required_params_are_valid(
+        self,
+        classroom_client,
+        classroom_id,
+    ):
         """
         [Positive] 클래스 홈 대시보드의 수업 일정-오늘 API를 호출한다.
         필수 파라미터를 모두 전달했을 때 200 OK와 수업 일정 데이터가 반환되는지 검증한다.
@@ -181,7 +198,11 @@ class TestClassHomeDashboardArticle:
         return f"/classroom/{classroom_id}/article"
 
     # 게시판 목록 조회
-    def test_positive(self, classroom_client, classroom_id):
+    def test_returns_articles_with_required_fields_when_paging_params_are_valid(
+        self,
+        classroom_client,
+        classroom_id,
+    ):
         """
         [Positive] 클래스 홈 대시보드의 게시판 API를 호출한다.
         정렬/페이징 파라미터를 모두 전달했을 때 200 OK와 게시글 목록이 반환되는지 검증한다.
@@ -228,7 +249,12 @@ class TestClassHomeDashboardArticleNegative:
         ],
         ids=["invalid_sort_by", "empty_sort_by"],
     )
-    def test_invalid_sort_by(self, classroom_client, classroom_id, sort_by):
+    def test_returns_422_when_sort_by_is_invalid(
+        self,
+        classroom_client,
+        classroom_id,
+        sort_by,
+    ):
         """
         [Negative] 클래스 홈 대시보드의 게시판 API를 호출한다.
         잘못된 sort_by를 전달했을 때 422 Unprocessable Entity가 반환되는지 검증한다.
@@ -262,7 +288,12 @@ class TestClassHomeDashboardArticleNegative:
         ],
         ids=["negative_skip", "invalid_count_type", "negative_count"],
     )
-    def test_invalid_paging(self, classroom_client, classroom_id, invalid_params):
+    def test_returns_422_when_paging_param_is_invalid(
+        self,
+        classroom_client,
+        classroom_id,
+        invalid_params,
+    ):
         """
         [Negative] 클래스 홈 대시보드의 게시판 API를 호출한다.
         잘못된 페이징 값을 전달했을 때 422 Unprocessable Entity가 반환되는지 검증한다.
@@ -287,7 +318,11 @@ class TestClassHomeDashboardArticleBoundary:
     def _path(self, classroom_id):
         return f"/classroom/{classroom_id}/article"
 
-    def test_count_zero(self, classroom_client, classroom_id):
+    def test_returns_empty_articles_when_count_is_zero(
+        self,
+        classroom_client,
+        classroom_id,
+    ):
         """
         [Boundary] 클래스 홈 대시보드의 게시판 API를 호출한다.
         count=0을 전달했을 때 200 OK와 빈 게시글 목록이 반환되는지 검증한다.

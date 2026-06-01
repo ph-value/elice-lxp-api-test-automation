@@ -1,11 +1,7 @@
-import pytest
-
 from part1_api_automation.constants import *
 from part1_api_automation.utils.api_client import ApiClient
 
 
-ACCOUNT_API_BASE_URL = "https://api-account.elice.io"
-ACCOUNT_ME_PATH = "/account/me"
 DASHBOARD_COURSE_SORT_BY = "stats_updated_desc"
 DASHBOARD_COURSE_OFFSET = 0
 DASHBOARD_COURSE_COUNT = 3
@@ -19,42 +15,13 @@ STUDENT_COURSE_STATUS_KEYS = {
 }
 
 
-@pytest.fixture(scope="session")
-def student_id(auth_sessionkey: str, org_name_short: str, api_timeout: float):
-    """
-    account/me API에서 현재 로그인한 학습자 id를 조회한다.
-    """
-    account_client = ApiClient(
-        base_url=ACCOUNT_API_BASE_URL,
-        authorization=auth_sessionkey,
-        org_name_short=org_name_short,
-        timeout=api_timeout,
-    )
-
-    response = account_client.get(ACCOUNT_ME_PATH)
-
-    if response.status_code != HTTP_OK:
-        print(f"\n요청 주소: {account_client._build_url(ACCOUNT_ME_PATH)}")
-        print(f"응답 내용: {response.text}")
-
-    assert response.status_code == HTTP_OK
-    assert response.headers[CONTENT_TYPE].startswith("application/json")
-
-    data = response.json()
-    assert isinstance(data, dict), "응답 데이터가 dict 형식이 아닙니다."
-    assert "id" in data, "응답 데이터에 id가 없습니다."
-    assert isinstance(data["id"], int), "id 값이 정수 형식이 아닙니다."
-
-    return data["id"]
-
-
 class TestStudentClassHomeCourseCount:
     """클래스 홈-대시보드-학습 과목 수 API 테스트"""
 
     def _path(self, student_id: int):
         return f"/student/{student_id}/course/count"
 
-    def test_positive(
+    def test_returns_course_count_when_classroom_id_is_valid(
         self,
         dashboard_client: ApiClient,
         classroom_id: str,
@@ -89,7 +56,7 @@ class TestStudentClassHomeCourse:
     def _path(self, student_id: int):
         return f"/student/{student_id}/course"
 
-    def test_positive(
+    def test_returns_course_list_with_course_fields_when_params_are_valid(
         self,
         dashboard_client: ApiClient,
         classroom_id: str,
@@ -198,8 +165,30 @@ class TestStudentClassHomeLearningStatus:
     def _class_avg_path(self, classroom_id: str):
         return f"/classroom/{classroom_id}"
 
-    def _my_score_path(self, student_id: int):
-        return f"/student/{student_id}"
+    def test_returns_learning_status_fields_and_value_ranges_when_classroom_id_is_valid(
+        self,
+        dashboard_client: ApiClient,
+        classroom_id: str,
+    ):
+        """
+        [Positive] 학습자 권한으로 클래스 홈 대시보드의 클래스 학습현황 API를 호출한다.
+        클래스룸 ID가 path에 포함된 GET 요청을 보냈을 때 200 OK와 학습현황 데이터가 반환되는지 검증한다.
+        """
+        path = self._path(classroom_id)
+
+        response = dashboard_client.get(path)
+
+        if response.status_code != HTTP_OK:
+            print(f"\n요청 주소: {dashboard_client._build_url(path)}")
+            print(f"응답 내용: {response.text}")
+
+        assert response.status_code == HTTP_OK
+        assert response.headers[CONTENT_TYPE].startswith("application/json")
+
+        data = response.json()
+        assert isinstance(data, dict), "응답 데이터가 dict 형식이 아닙니다."
+
+        assert set(data.keys()) == self.RESPONSE_KEYS, "응답 데이터의 필드 구성이 예상과 다릅니다."
 
     def _assert_learning_status_data(self, data: dict):
         assert isinstance(data["learning_progress"], str), "learning_progress 값이 문자열 형식이 아닙니다."

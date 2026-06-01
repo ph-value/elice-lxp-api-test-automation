@@ -1,3 +1,8 @@
+# API base URLs
+ACCOUNT_API_BASE_URL = "https://api-account.elice.io"
+
+ACCOUNT_ME_PATH = "/account/me"
+
 # Query parameter keys
 CLASSROOM_ID = "classroom_id"
 COURSE_ID = "course_id"
@@ -8,11 +13,15 @@ DATE_START = "date_start"
 DATE_END = "date_end"
 
 # Header keys
-ORG_NAME_SHORT = "x-elice-org-name-short"
+HEADER_ORG_NAME_SHORT = "x-elice-org-name-short"
 CONTENT_TYPE = "Content-Type"
 
 # Header values
-QATRACK = "qatrack"
+STUDENT_ORG_NAME_SHORT = "qatrack"
+EDUCATOR_ORG_NAME_SHORT = "qaproject"
+
+# Payload keys
+ORIGINAL_COURSE_IDS = "original_course_ids"
 
 # Status codes
 HTTP_OK = 200
