@@ -29,10 +29,6 @@ def clean_team3(df):
     df["Error %"] = pd.to_numeric(
     df["Error %"].astype(str).str.replace("%", ""), errors="coerce"
     )
-        
-    df["Std. Dev."] = pd.to_numeric(
-    df["Std. Dev."].astype(str).str.replace("%", ""), errors="coerce"
-    )
     
     df_total = df[df["Label"] == "TOTAL"].copy()
     df_api   = df[df["Label"] != "TOTAL"].copy()
