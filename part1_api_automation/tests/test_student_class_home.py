@@ -1,3 +1,4 @@
+import pytest
 from part1_api_automation.constants import *
 from part1_api_automation.utils.api_client import ApiClient
 
@@ -94,7 +95,7 @@ class TestStudentClassHomeCourse:
             assert "id" in course["course"], "course 데이터에 id가 없습니다."
             assert "title" in course["course"], "course 데이터에 title이 없습니다."
 
-    # Permission 검증: 다른 학습자 ID로 요청 시 403 Forbidden 반환 여부 확인
+    # Permission 검증: 다른 학습자 ID로 클래스 홈 대시보드의 학습 과목 API 요청 시 403 Forbidden 반환 여부 확인
     def test_forbidden_for_other_student_id(
         self,
         dashboard_client: ApiClient,
