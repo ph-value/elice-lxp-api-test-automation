@@ -143,13 +143,13 @@ python -m part2_load_analysis.scripts.run_cross_validation
 
 분석 산출물은 `part2_load_analysis/output/`에 생성됩니다. 상세 실행 가이드는 [`part2_load_analysis/README.md`](./part2_load_analysis/README.md)를 참고하세요.
 
-## Part 2 Analysis Summary [WIP]
+## Part 2 Analysis Summary
 
-100명 부하 데이터 기준 가장 느린 API는 3팀의 `Auth` API로 평균 응답 시간이 459.00ms였습니다. 전체 처리량 합계는 2팀이 가장 높았고, 안정성 측면에서는 2팀의 `5. 재응시` API가 변동계수 기준 주요 관찰 대상으로 확인되었습니다.
+기존 부하 테스트 데이터 분석 결과, 최대 100명 부하 구간에서는 Error Rate 0%와 기준 이내의 응답 시간을 유지해 전반적으로 안정적인 성능을 보였습니다. 
+
+다만 `Auth` API의 평균 응답 시간이 Warning 기준에 근접했고, P95 기반 추세상 약 193명 이상부터 응답 시간 저하 가능성이 예측되어 1,000명 규모 Spike Traffic은 별도 시나리오 기반 실측 검증이 필요합니다.
 
 1,000명 부하 테스트 시나리오는 `part2_load_analysis/jmeter_draft` 폴더를 참조하세요.
-
-상세 분석 결과는 `part2_load_analysis/reports/load_analysis_report.md`에 정리되어 있습니다.
 
 ## Bug Report Summary [WIP]
 
