@@ -153,15 +153,16 @@ P95 응답 시간 기반 추세 분석에서는 2팀 데이터 기준 약 193명
 
 1,000명 부하 테스트 시나리오는 [`spike_test_1000users.jmx`](./part2_load_analysis/jmeter_draft/spike_test_1000users.jmx) 파일을 참조하세요.
 
-## Bug Report Summary [WIP]
+## Bug Report Summary
 
-자동화 테스트 중 다음 크리티컬 권한 이슈를 확인했습니다.
+자동화 테스트 중 권한 정책 확인이 필요한 주요 접근 제어 이슈를 확인했습니다.
 
-- 무권한 `classroom_id`로 교육자 대시보드 API를 호출했을 때 `403 Forbidden`이 기대되지만 현재 `200 OK`가 반환됩니다.
-- 영향 범위: 학습 과목 수 조회, 학습 과목 조회, 클래스 학습현황 그래프 조회 API
-- 관련 테스트: `part1_api_automation/tests/test_educator_class_home.py`
+| 이슈 | 발견 시나리오 | 기대 결과 | 실제 결과 | 영향 범위 | 관련 리포트 |
+|---|---|---|---|---|---|
+| 무권한 클래스의 교육자 클래스 홈 데이터 접근 가능 | 권한이 없는 `classroom_id`로 교육자 클래스 홈의 학습 과목 수, 학습 과목 목록, 학습현황 그래프 API 호출 | `403 Forbidden` | `200 OK`와 응답 데이터 반환 | 비소속 클래스의 학습 과목 및 학습현황 데이터 노출 가능성 | [이슈 리포트](https://kdt-gitlab.elice.io/qa_track/class_04/qa-project2/team_2/elice-lxp-api-test-automation/-/issues/3) |
+| 다른 학습자의 학습 정보 접근 가능 | 학습자 계정으로 다른 학습자 ID의 과목 목록 API 호출 | `403 Forbidden` | `200 OK`와 학습 상태 정보 반환 | 타 학습자의 과목 목록 및 학습 상태 정보 노출 가능성 | [이슈 리포트](https://kdt-gitlab.elice.io/qa_track/class_04/qa-project2/team_2/elice-lxp-api-test-automation/-/issues/4) |
 
-해당 테스트는 현재 동작을 기록하기 위해 `pytest.mark.xfail`로 관리하고 있습니다.
+해당 동작이 정책상 허용되지 않는 접근이라면 결함 등록과 API 권한 검증 수정이 필요합니다. 현재 테스트에서는 실제 동작을 기록하기 위해 관련 케이스를 `xfail`로 관리합니다.
 
 ## Safety Design (운영 서비스 보호 설계)
 
