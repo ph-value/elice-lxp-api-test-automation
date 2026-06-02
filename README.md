@@ -43,18 +43,17 @@ Elice LXP 주요 API의 기능·권한 검증을 자동화하고, 제공된 성�
 
 ## How to Run (Part 1 - API Automation)
 
-API 자동화 테스트는 `part1_api_automation` 디렉터리에서 실행합니다.
+API 자동화 테스트는 저장소 루트 디렉터리에서 실행합니다.
 
 ```powershell
-cd part1_api_automation
-pip install -r requirements.txt
-pytest
+pip install -r part1_api_automation/requirements.txt
+pytest part1_api_automation/tests
 ```
 
 HTML 리포트와 JUnit 리포트를 함께 생성하려면 다음 명령을 사용합니다.
 
 ```powershell
-pytest --html=part1_api_automation/reports/report.html --self-contained-html --junitxml=part1_api_automationreports/junit.xml
+pytest part1_api_automation/tests --html=part1_api_automation/reports/report.html --self-contained-html --junitxml=part1_api_automation/reports/junit.xml
 ```
 
 테스트 실행 전 다음 환경변수를 설정해야 합니다. 로컬에서는 `part1_api_automation/.env` 파일을 사용할 수 있고, CI에서는 GitLab CI/CD Variables로 주입합니다.
