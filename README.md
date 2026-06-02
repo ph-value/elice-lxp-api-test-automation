@@ -34,6 +34,17 @@ Elice LXP 주요 API의 기능·권한 검증을 자동화하고, 제공된 성�
   - Part 2: CSV 기반 데이터 소스 전환, 기준선 보정, 교차 검증 및 P95 기반 임계점 예측 구현
   - Part 2: "성능 테스트 데이터 분석 및 Spike Traffic 시나리오 개선 보고서" 초안 작성 및 JMeter 시나리오 초안 작성
 
+## 목차
+
+- [Overview](#overview)
+- [실행 전 설정](#실행-전-설정)
+- [How to Run (Part 1 - API Automation)](#how-to-run-part-1---api-automation)
+- [How to Run (Part 2 - Load Analysis)](#how-to-run-part-2---load-analysis)
+- [Part 2 Analysis Summary](#part-2-analysis-summary)
+- [Bug Report Summary](#bug-report-summary)
+- [Safety Design (운영 서비스 보호 설계)](#safety-design-운영-서비스-보호-설계)
+- [주요 파일 및 디렉터리](#주요-파일-및-디렉터리)
+
 ## Overview
 
 프로젝트는 다음 두 영역으로 구성됩니다.
