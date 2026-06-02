@@ -149,7 +149,7 @@ python -m part2_load_analysis.scripts.run_cross_validation
 
 다만 `Auth` API의 평균 응답 시간이 Warning 기준에 근접했고, P95 기반 추세상 약 193명 이상부터 응답 시간 저하 가능성이 예측되어 1,000명 규모 Spike Traffic은 별도 시나리오 기반 실측 검증이 필요합니다.
 
-1,000명 부하 테스트 시나리오는 `part2_load_analysis/jmeter_draft` 폴더를 참조하세요.
+1,000명 부하 테스트 시나리오는 [`spike_test_1000users.jmx`](./part2_load_analysis/jmeter_draft/spike_test_1000users.jmx) 파일을 참조하세요.
 
 ## Bug Report Summary [WIP]
 
