@@ -41,22 +41,33 @@ Elice LXP 주요 API의 기능·권한 검증을 자동화하고, 제공된 성�
 - `part1_api_automation`: Python, pytest, requests 기반으로 Elice LXP의 학습자·교육자·공통 주요 API를 권한별, 시나리오별로 검증하는 API QA 자동화 영역입니다. 테스트 설계, 실행 구조, 리포트, 운영 서비스 보호 정책은 "Elice LXP API QA 자동화 기획 및 결과 보고서"에 정리했습니다.
 - `part2_load_analysis`: 제공된 부하 테스트 결과 데이터를 기반으로 응답 시간, 처리량, 오류율, 안정성 등 성능 지표를 분석하고, 분석 결과를 바탕으로 1,000명 규모의 Spike Traffic 대비 JMeter 시나리오 개선안을 정리하는 영역입니다. 상세 내용은 "성능 테스트 데이터 분석 및 Spike Traffic 시나리오 개선 보고서"에 정리했습니다.
 
+## 실행 전 설정
+
+모든 명령은 저장소 루트 디렉터리에서 실행합니다. Python 3.11 이상 사용을 권장합니다.
+
+격리된 Python 환경에서 실행하려면 저장소 루트에서 가상환경을 생성하고 활성화합니다. 가상환경 이름은 예시이며, 필요에 따라 변경할 수 있습니다.
+
+Windows PowerShell:
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+```
+
+macOS:
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+```
+
 ## How to Run (Part 1 - API Automation)
 
-API 자동화 테스트는 저장소 루트 디렉터리에서 실행합니다.
+### 환경변수 설정
 
-```powershell
-pip install -r part1_api_automation/requirements.txt
-pytest part1_api_automation/tests
-```
+테스트 실행 전 다음 환경변수를 설정해야 합니다. 
 
-HTML 리포트와 JUnit 리포트를 함께 생성하려면 다음 명령을 사용합니다.
-
-```powershell
-pytest part1_api_automation/tests --html=part1_api_automation/reports/report.html --self-contained-html --junitxml=part1_api_automation/reports/junit.xml
-```
-
-테스트 실행 전 다음 환경변수를 설정해야 합니다. 로컬에서는 `part1_api_automation/.env` 파일을 사용할 수 있고, CI에서는 GitLab CI/CD Variables로 주입합니다.
+로컬에서는 `part1_api_automation/.env` 파일을 사용할 수 있고, CI에서는 GitLab CI/CD Variables로 주입합니다.
 
 ```env
 BASE_URL_CLASSROOM=https://...
@@ -74,35 +85,63 @@ API_MAX_CONCURRENT_REQUESTS=1
 
 민감 정보가 포함된 `.env`, 계정, 토큰, 비밀번호는 Git에 커밋하지 않습니다.
 
+### 테스트 실행
+
+API 자동화 테스트는 저장소 루트 디렉터리에서 실행합니다.
+
+```powershell
+pip install -r part1_api_automation/requirements.txt
+pytest part1_api_automation/tests
+```
+
+### 리포트 생성
+
+HTML 리포트와 JUnit 리포트를 함께 생성하려면 다음 명령을 사용합니다.
+
+```powershell
+pytest part1_api_automation/tests --html=part1_api_automation/reports/report.html --self-contained-html --junitxml=part1_api_automation/reports/junit.xml
+```
+
 상세 내용은 [`part1_api_automation/README.md`](./part1_api_automation/README.md)를 참고하세요.
 
 ## How to Run (Part 2 - Load Analysis)
 
-Part 2 실행 흐름은 현재 정리 중입니다. 
+Part 2는 제공된 부하 테스트 데이터를 통합·정제한 뒤 TPS, 응답 시간, 안정성, 교차 검증 분석 스크립트를 순차 실행합니다.
 
-아래 명령은 현재 저장소 구조 기준의 기본 실행 가이드이며, 상세 내용은 [`part2_load_analysis/README.md`](./part2_load_analysis/README.md)를 참고하세요.
+### 실행 스크립트
 
-저장소 루트 디렉터리에서 의존성을 설치합니다.
+Windows와 macOS 환경에서 동일한 흐름으로 검증할 수 있도록 OS별 실행 스크립트를 제공합니다. 
+
+스크립트는 현재 터미널에서 사용 중인 Python 환경에 `part2_load_analysis/requirements.txt`에 정의된 Part 2 전용 의존성을 설치하고 분석 스크립트를 순서대로 실행합니다.
+
+Windows PowerShell:
 
 ```powershell
-pip install -r part2_load_analysis/requirements.txt
+.\part2_load_analysis\run_part2.ps1
 ```
 
-부하 테스트 결과 데이터를 병합합니다.
+macOS:
 
-```powershell
+```bash
+chmod +x part2_load_analysis/run_part2.sh
+./part2_load_analysis/run_part2.sh
+```
+
+### 실행 순서
+
+스크립트 내부 실행 순서는 다음과 같습니다.
+
+```text
 python -m part2_load_analysis.main
-```
-
-성능 지표별 분석 스크립트를 실행합니다.
-
-```powershell
 python -m part2_load_analysis.scripts.run_tps
 python -m part2_load_analysis.scripts.run_latency
 python -m part2_load_analysis.scripts.run_stability
+python -m part2_load_analysis.scripts.run_cross_validation
 ```
 
-분석 산출물은 `part2_load_analysis/output/`에 생성되며, 요약 리포트는 `part2_load_analysis/reports/load_analysis_report.md`에서 확인합니다.
+### 산출물
+
+분석 산출물은 `part2_load_analysis/output/`에 생성됩니다. 상세 실행 가이드는 [`part2_load_analysis/README.md`](./part2_load_analysis/README.md)를 참고하세요.
 
 ## Part 2 Analysis Summary [WIP]
 
