@@ -1,6 +1,6 @@
 # elice-lxp-api-test-automation
 
-Elice LXP API 자동화 테스트와 부하 테스트 결과 분석 자료를 관리하는 저장소입니다.
+Elice LXP 주요 API의 기능·권한 검증을 자동화하고, 제공된 성능 테스트 데이터를 분석해 1,000명 규모의 Spike Traffic 대응 시나리오 개선안을 정리하기 위한 프로젝트입니다.
 
 ## Team 2 Info
 
@@ -36,10 +36,10 @@ Elice LXP API 자동화 테스트와 부하 테스트 결과 분석 자료를 �
 
 ## Overview
 
-이 저장소는 두 영역으로 구성되어 있습니다.
+프로젝트는 다음 두 영역으로 구성됩니다.
 
-- `part1_api_automation`: Python, pytest, requests 기반으로 Elice LXP의 학생/교육자/공통 주요 API를 권한별, 시나리오별로 검증하는 자동화 테스트
-- `part2_load_analysis`: 부하 테스트 결과 데이터를 기반으로 응답 시간, 처리량, 오류율 등 성능 지표를 분석하는 자료
+- `part1_api_automation`: Python, pytest, requests 기반으로 Elice LXP의 학습자·교육자·공통 주요 API를 권한별, 시나리오별로 검증하는 API QA 자동화 영역입니다. 테스트 설계, 실행 구조, 리포트, 운영 서비스 보호 정책은 "Elice LXP API QA 자동화 기획 및 결과 보고서"에 정리했습니다.
+- `part2_load_analysis`: 제공된 부하 테스트 결과 데이터를 기반으로 응답 시간, 처리량, 오류율, 안정성 등 성능 지표를 분석하고, 분석 결과를 바탕으로 1,000명 규모의 Spike Traffic 대비 JMeter 시나리오 개선안을 정리하는 영역입니다. 상세 내용은 "성능 테스트 데이터 분석 및 Spike Traffic 시나리오 개선 보고서"에 정리했습니다.
 
 ## How to Run (Part 1 - API Automation)
 
