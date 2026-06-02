@@ -145,9 +145,11 @@ python -m part2_load_analysis.scripts.run_cross_validation
 
 ## Part 2 Analysis Summary
 
-기존 부하 테스트 데이터 분석 결과, 최대 100명 부하 구간에서는 Error Rate 0%와 기준 이내의 응답 시간을 유지해 전반적으로 안정적인 성능을 보였습니다. 
+제공된 QA 2팀·3팀의 부하 테스트 데이터를 기준으로 10명~100명 구간의 평균 응답 시간, TPS, Error Rate, Max Response Time, Std. Dev.를 분석했습니다. 최대 100명 부하 구간에서는 Error Rate 0%를 유지했고, 평균 응답 시간과 최대 응답 시간도 Fail 기준 이내로 확인되어 전반적으로 안정적인 성능을 보였습니다.
 
-다만 `Auth` API의 평균 응답 시간이 Warning 기준에 근접했고, P95 기반 추세상 약 193명 이상부터 응답 시간 저하 가능성이 예측되어 1,000명 규모 Spike Traffic은 별도 시나리오 기반 실측 검증이 필요합니다.
+다만 `Auth` API는 평균 응답 시간이 약 454~461ms로 다른 API 대비 3~4배 높아 주요 병목 후보로 확인되었습니다. 또한 시험 제출 API는 동시 제출 요청이 집중될 경우 Std. Dev.와 Max Response Time이 증가하는 경향이 있어, 고부하 상황에서 DB Lock 경합이나 Deadlock 가능성을 추가로 검증해야 하는 항목으로 분류했습니다.
+
+P95 응답 시간 기반 추세 분석에서는 2팀 데이터 기준 약 193명부터 Warning 기준 초과 가능성이, 약 528명부터 Fail 기준 초과 가능성이 예측되었습니다. 따라서 1,000명 규모의 Spike Traffic 상황은 기존 100명 부하 결과만으로 안정적인 대응을 보장하기 어렵고, 개선된 JMeter 시나리오를 통한 실측 검증이 필요합니다.
 
 1,000명 부하 테스트 시나리오는 [`spike_test_1000users.jmx`](./part2_load_analysis/jmeter_draft/spike_test_1000users.jmx) 파일을 참조하세요.
 
