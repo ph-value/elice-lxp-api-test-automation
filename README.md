@@ -157,10 +157,18 @@ P95 응답 시간 기반 추세 분석에서는 2팀 데이터 기준 약 193명
 
 자동화 테스트 중 권한 정책 확인이 필요한 주요 접근 제어 이슈를 확인했습니다.
 
-| 이슈 | 발견 시나리오 | 기대 결과 | 실제 결과 | 영향 범위 | 관련 리포트 |
-|---|---|---|---|---|---|
-| 무권한 클래스의 교육자 클래스 홈 데이터 접근 가능 | 권한이 없는 `classroom_id`로 교육자 클래스 홈의 학습 과목 수, 학습 과목 목록, 학습현황 그래프 API 호출 | `403 Forbidden` | `200 OK`와 응답 데이터 반환 | 비소속 클래스의 학습 과목 및 학습현황 데이터 노출 가능성 | [이슈 리포트](https://kdt-gitlab.elice.io/qa_track/class_04/qa-project2/team_2/elice-lxp-api-test-automation/-/issues/3) |
-| 다른 학습자의 학습 정보 접근 가능 | 학습자 계정으로 다른 학습자 ID의 과목 목록 API 호출 | `403 Forbidden` | `200 OK`와 학습 상태 정보 반환 | 타 학습자의 과목 목록 및 학습 상태 정보 노출 가능성 | [이슈 리포트](https://kdt-gitlab.elice.io/qa_track/class_04/qa-project2/team_2/elice-lxp-api-test-automation/-/issues/4) |
+- **무권한 클래스의 교육자 클래스 홈 데이터 접근 가능**
+  - 발견 시나리오: 권한이 없는 `classroom_id`로 교육자 클래스 홈의 학습 과목 수, 학습 과목 목록, 학습현황 그래프 API 호출
+  - 기대 결과: `403 Forbidden`
+  - 실제 결과: `200 OK`와 응답 데이터 반환
+  - 영향 범위: 비소속 클래스의 학습 과목 및 학습현황 데이터 노출 가능성
+  - 관련 리포트: [이슈 리포트](https://kdt-gitlab.elice.io/qa_track/class_04/qa-project2/team_2/elice-lxp-api-test-automation/-/issues/3)
+- **다른 학습자의 학습 정보 접근 가능**
+  - 발견 시나리오: 학습자 계정으로 다른 학습자 ID의 과목 목록 API 호출
+  - 기대 결과: `403 Forbidden`
+  - 실제 결과: `200 OK`와 학습 상태 정보 반환
+  - 영향 범위: 타 학습자의 과목 목록 및 학습 상태 정보 노출 가능성
+  - 관련 리포트: [이슈 리포트](https://kdt-gitlab.elice.io/qa_track/class_04/qa-project2/team_2/elice-lxp-api-test-automation/-/issues/4)
 
 해당 동작이 정책상 허용되지 않는 접근이라면 결함 등록과 API 권한 검증 수정이 필요합니다. 현재 테스트에서는 실제 동작을 기록하기 위해 관련 케이스를 `xfail`로 관리합니다.
 
@@ -170,16 +178,14 @@ P95 응답 시간 기반 추세 분석에서는 2팀 데이터 기준 약 193명
 
 ### 보호 기준
 
-| 항목 | 적용 내용 |
-|---|---|
-| 동시성 통제 | pytest 기본 실행 방식에 따라 병렬 실행을 사용하지 않으며, `ApiClient`가 `API_MAX_CONCURRENT_REQUESTS` 기준으로 단일 Python 프로세스 안에서 동시에 활성화되는 요청 수를 제한합니다. 기본값은 1입니다. |
-| 호출 빈도 상한 | `ApiClient`가 실제 요청 직전에 `API_MIN_REQUEST_INTERVAL` 기준으로 요청 간 최소 간격을 강제합니다. 기본값은 0.5초이며, 여러 `ApiClient` 인스턴스가 번갈아 호출되어도 공통 제한을 적용합니다. |
-| 재시도 정책 | no-retry 정책을 채택합니다. `ApiClient`는 `5xx` 응답을 받더라도 자동 재호출하지 않고 실패 응답을 그대로 노출해, 서버 불안정 상황에서 추가 부하가 발생하지 않도록 합니다. |
-| 실행 시점 | 이 프로젝트는 Part 1 API 자동화와 Part 2 부하 테스트 결과 분석으로 구성되어 있습니다. pytest 기반 자동화 대상은 `part1_api_automation`이며, `part2_load_analysis`는 성능 테스트 결과를 분석하는 영역이므로 pytest 실행 대상과 연관이 없습니다. GitLab CI 파이프라인은 `part1_api_automation/**/*`에 변경 사항이 있고 dev 브랜치를 대상으로 하는 Merge Request가 생성된 경우에만 전체 API 테스트를 실행하도록 제한합니다. 불필요한 push마다 Production 대상 API 테스트가 반복 실행되지 않도록 하며, 테스트 코드 개발 중에는 변경 중인 테스트 파일 또는 관련 테스트 함수만 부분 실행해 반복 검증이 전체 Production API 호출로 확대되지 않도록 했습니다. |
+- **동시성 통제**: pytest 기본 실행 방식에 따라 병렬 실행을 사용하지 않으며, `ApiClient`가 `API_MAX_CONCURRENT_REQUESTS` 기준으로 단일 Python 프로세스 안에서 동시에 활성화되는 요청 수를 제한합니다. 기본값은 1입니다.
+- **호출 빈도 상한**: `ApiClient`가 실제 요청 직전에 `API_MIN_REQUEST_INTERVAL` 기준으로 요청 간 최소 간격을 강제합니다. 기본값은 0.5초이며, 여러 `ApiClient` 인스턴스가 번갈아 호출되어도 공통 제한을 적용합니다.
+- **재시도 정책**: no-retry 정책을 채택합니다. `ApiClient`는 `5xx` 응답을 받더라도 자동 재호출하지 않고 실패 응답을 그대로 노출해, 서버 불안정 상황에서 추가 부하가 발생하지 않도록 합니다.
+- **실행 시점**: 이 프로젝트는 Part 1 API 자동화와 Part 2 부하 테스트 결과 분석으로 구성되어 있습니다. pytest 기반 자동화 대상은 `part1_api_automation`이며, `part2_load_analysis`는 성능 테스트 결과를 분석하는 영역이므로 pytest 실행 대상과 연관이 없습니다. GitLab CI 파이프라인은 `part1_api_automation/**/*`에 변경 사항이 있고 dev 브랜치를 대상으로 하는 Merge Request가 생성된 경우에만 전체 API 테스트를 실행하도록 제한합니다. 불필요한 push마다 Production 대상 API 테스트가 반복 실행되지 않도록 하며, 테스트 코드 개발 중에는 변경 중인 테스트 파일 또는 관련 테스트 함수만 부분 실행해 반복 검증이 전체 Production API 호출로 확대되지 않도록 했습니다.
 
 ### 설계 근거와 한계
 
-| 아래 내용은 보호 기준을 코드와 실행 환경 관점에서 보완 설명한 것입니다.
+아래 내용은 보호 기준을 코드와 실행 환경 관점에서 보완 설명한 것입니다.
 - 모든 API 요청에는 `API_TIMEOUT`을 적용해 응답 지연 상황에서 테스트가 무기한 대기하지 않도록 했습니다. 기본값은 15초이며, 환경변수로 조정할 수 있습니다.
 - 모든 API 요청은 `ApiClient.request()`에서 rate limit을 통과한 뒤 실행됩니다. 이 제한은 테스트 케이스별 호출 수가 늘어나거나 여러 base URL용 클라이언트가 함께 사용되더라도 운영 서비스로 향하는 요청 속도를 낮추기 위한 안전장치입니다.
 - `API_MIN_REQUEST_INTERVAL`은 요청 시작 간 최소 간격입니다. 기본값 0.5초는 기능 검증 속도를 크게 해치지 않으면서 순간 호출 집중을 줄이기 위한 보수적인 값이며, `0`으로 설정하면 제한을 해제할 수 있습니다.
