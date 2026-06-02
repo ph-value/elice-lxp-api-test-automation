@@ -179,6 +179,7 @@ P95 응답 시간 기반 추세 분석에서는 2팀 데이터 기준 약 193명
 
 ### 설계 근거와 한계
 
+| 아래 내용은 보호 기준을 코드와 실행 환경 관점에서 보완 설명한 것입니다.
 - 모든 API 요청에는 `API_TIMEOUT`을 적용해 응답 지연 상황에서 테스트가 무기한 대기하지 않도록 했습니다. 기본값은 15초이며, 환경변수로 조정할 수 있습니다.
 - 모든 API 요청은 `ApiClient.request()`에서 rate limit을 통과한 뒤 실행됩니다. 이 제한은 테스트 케이스별 호출 수가 늘어나거나 여러 base URL용 클라이언트가 함께 사용되더라도 운영 서비스로 향하는 요청 속도를 낮추기 위한 안전장치입니다.
 - `API_MIN_REQUEST_INTERVAL`은 요청 시작 간 최소 간격입니다. 기본값 0.5초는 기능 검증 속도를 크게 해치지 않으면서 순간 호출 집중을 줄이기 위한 보수적인 값이며, `0`으로 설정하면 제한을 해제할 수 있습니다.
@@ -201,11 +202,16 @@ P95 응답 시간 기반 추세 분석에서는 2팀 데이터 기준 약 193명
 | `part1_api_automation/conftest.py` | 테스트 환경변수 로드, 인증 세션 생성, 공통 fixture 및 pytest-html 리포트 설정 |
 | `part1_api_automation/reports/` | API 자동화 테스트 리포트 산출물 생성 위치 |
 | `part2_load_analysis/README.md` | Part 2 부하 테스트 결과 분석 실행 가이드 |
+| `part2_load_analysis/requirements.txt` | Part 2 데이터 분석 실행에 필요한 전용 Python 의존성 목록 |
+| `part2_load_analysis/main.py` | 부하 테스트 원본 데이터를 통합·정제해 병합 데이터를 생성하는 진입점 |
 | `part2_load_analysis/data/` | 팀별 부하 테스트 결과 원본 데이터 |
 | `part2_load_analysis/src/` | 부하 테스트 결과 로드, 전처리, 지표 분석 로직 |
+| `part2_load_analysis/analysis/` | TPS, 응답 시간, 안정성, 교차 검증 그래프 생성 로직 |
 | `part2_load_analysis/scripts/` | TPS, 응답 시간, 안정성 분석 실행 스크립트 |
+| `part2_load_analysis/run_part2.ps1` | Windows PowerShell용 Part 2 전체 실행 스크립트 |
+| `part2_load_analysis/run_part2.sh` | macOS용 Part 2 전체 실행 스크립트 |
 | `part2_load_analysis/output/` | 병합 데이터와 분석 그래프 산출물 생성 위치 |
 | `part2_load_analysis/reports/` | 부하 테스트 분석 리포트 |
 | `part2_load_analysis/jmeter_draft/` | 1,000명 부하 테스트 시나리오 참조 위치 |
 | `.gitlab-ci.yml` | GitLab CI 기반 API 테스트 자동화 설정 |
-| `docs/` | 테스트 리포트 등 보조 문서 |
+| `docs/` | 테스트 리포트 안내 등 보조 문서 |
