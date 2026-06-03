@@ -5,10 +5,10 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 
+from .plot_config import configure_korean_font
 from ..src.paths import OUTPUT_DIR
 
-plt.rcParams['font.family'] = 'Malgun Gothic'
-plt.rcParams['axes.unicode_minus'] = False
+configure_korean_font()
 
 def save_figure(filename):
     OUTPUT_DIR.mkdir(exist_ok=True)
