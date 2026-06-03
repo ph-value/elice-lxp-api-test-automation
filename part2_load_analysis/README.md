@@ -65,68 +65,46 @@ chmod +x part2_load_analysis/run_part2.sh
 
 ## 단계별 실행
 
-개별 분석 단계를 확인하거나 특정 산출물만 다시 생성해야 할 때는 아래 모듈을 저장소 루트에서 실행합니다.
+각 단계는 아래 실행 진입점과 분석 모듈을 기준으로 구성됩니다.
 
-### 1. 데이터 병합: `main.py`
+### 1. 데이터 병합
 
-`part2_load_analysis/main.py`는 데이터 전처리 파이프라인의 진입점입니다.
+`main.py`는 데이터 전처리 파이프라인의 진입점입니다.
 
-- `data/team2_results/`의 CSV 요약 데이터와 XML Raw 데이터를 로드합니다.
-- `data/team3_results/`의 CSV 요약 데이터와 XLSX Raw 데이터를 로드합니다.
-- 팀별 API label, Error Rate, 표준편차 등 분석 컬럼을 공통 형식으로 정리합니다.
-- 요약 데이터와 Raw 데이터를 병합해 `output/merged_summary.csv`, `output/merged_raw.csv`를 생성합니다.
+- 팀별 요약 데이터와 Raw 데이터를 공통 형식으로 병합합니다.
+- `output/merged_summary.csv`, `output/merged_raw.csv`를 생성합니다.
 
-```powershell
-python -m part2_load_analysis.main
-```
+### 2. TPS 분석
 
-### 2. TPS 분석: `scripts/run_tps.py`
-
-`part2_load_analysis/scripts/run_tps.py`는 TPS 분석 그래프 생성 진입점입니다.
+`scripts/run_tps.py`는 TPS 분석 그래프 생성 진입점입니다.
 
 - `analysis/analyze_tps.py`의 TPS 그래프 생성 함수를 실행합니다.
 - API별 요약 데이터와 TOTAL 행을 포함한 데이터를 사용합니다.
 - 사용자 수 증가에 따른 TPS 추이, 선형성, 효율성 그래프를 `output/`에 생성합니다.
 
-```powershell
-python -m part2_load_analysis.scripts.run_tps
-```
+### 3. 응답 시간 분석
 
-### 3. 응답 시간 분석: `scripts/run_latency.py`
-
-`part2_load_analysis/scripts/run_latency.py`는 응답 시간 분석 그래프 생성 진입점입니다.
+`scripts/run_latency.py`는 응답 시간 분석 그래프 생성 진입점입니다.
 
 - `analysis/analyze_latency.py`의 응답 시간 그래프 생성 함수를 실행합니다.
 - API별 평균 응답 시간, 전체 평균 응답 시간, 최대 응답 시간, 병목 후보 그래프를 `output/`에 생성합니다.
 - 전체 평균 응답 시간 분석에는 TOTAL 행을 포함한 데이터를 사용합니다.
 
-```powershell
-python -m part2_load_analysis.scripts.run_latency
-```
+### 4. 안정성 분석
 
-### 4. 안정성 분석: `scripts/run_stability.py`
-
-`part2_load_analysis/scripts/run_stability.py`는 오류율, 표준편차, P95/P99 분석 그래프 생성 진입점입니다.
+`scripts/run_stability.py`는 오류율, 표준편차, P95/P99 분석 그래프 생성 진입점입니다.
 
 - `analysis/analyze_stability.py`의 안정성 그래프 생성 함수를 실행합니다.
 - 표준편차와 오류율 분석에는 요약 데이터를 사용합니다.
 - P95/P99 분석에는 개별 요청 단위 응답 시간 데이터가 필요하므로 XML/XLSX Raw 데이터를 전처리한 `merged_raw` 데이터를 사용합니다.
 
-```powershell
-python -m part2_load_analysis.scripts.run_stability
-```
+### 5. 교차 검증 및 임계점 예측
 
-### 5. 교차 검증 및 임계점 예측: `scripts/run_cross_validation.py`
-
-`part2_load_analysis/scripts/run_cross_validation.py`는 팀 간 교차 검증과 P95 기반 임계점 예측 그래프 생성 진입점입니다.
+`scripts/run_cross_validation.py`는 팀 간 교차 검증과 P95 기반 임계점 예측 그래프 생성 진입점입니다.
 
 - `analysis/cross_validation.py`의 교차 검증 및 임계점 예측 함수를 실행합니다.
 - 팀별 성능 추세를 비교해 결과 일관성을 확인합니다.
 - P95 응답 시간 기반으로 Warning/Fail 기준 초과 가능 구간을 예측합니다.
-
-```powershell
-python -m part2_load_analysis.scripts.run_cross_validation
-```
 
 ## 데이터 전처리
 
