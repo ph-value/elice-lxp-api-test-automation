@@ -225,9 +225,9 @@ P95 응답 시간 기반 추세 분석에서는 2팀 데이터 기준 약 193명
 | `part2_load_analysis/requirements.txt` | Part 2 데이터 분석 실행에 필요한 전용 Python 의존성 목록 |
 | `part2_load_analysis/main.py` | 부하 테스트 원본 데이터를 통합·정제해 병합 데이터를 생성하는 진입점 |
 | `part2_load_analysis/data/` | 팀별 부하 테스트 결과 원본 데이터 |
-| `part2_load_analysis/src/` | 부하 테스트 결과 로드, 전처리, 지표 분석 로직 |
+| `part2_load_analysis/src/` | 부하 테스트 결과 로드, 경로 관리, 전처리 로직 |
 | `part2_load_analysis/analysis/` | TPS, 응답 시간, 안정성, 교차 검증 그래프 생성 로직 |
-| `part2_load_analysis/scripts/` | TPS, 응답 시간, 안정성 분석 실행 스크립트 |
+| `part2_load_analysis/scripts/` | TPS, 응답 시간, 안정성, 교차 검증 분석 실행 스크립트 |
 | `part2_load_analysis/run_part2.ps1` | Windows PowerShell용 Part 2 전체 실행 스크립트 |
 | `part2_load_analysis/run_part2.sh` | macOS용 Part 2 전체 실행 스크립트 |
 | `part2_load_analysis/output/` | 병합 데이터와 분석 그래프 산출물 생성 위치 |
