@@ -153,10 +153,10 @@ Part 2는 QA 2팀과 QA 3팀의 부하 테스트 결과를 공통 분석 형식�
 
 상세 설계 배경, 단계별 부하 모델, 인증 헤더 처리 방식, 개선 방향은 성능 테스트 분석 보고서를 참고합니다.
 
-| 파일 | 설명 |
-|---|---|
-| `part2_load_analysis/jmeter_draft/spike_test_1000users.jmx` | 1,000명 Spike Traffic 검증용 JMeter 초안 |
-| `part2_load_analysis/jmeter_draft/auth_tokens.csv` | 동적 인증 헤더 적용을 위한 토큰 CSV |
+관련 파일은 다음과 같습니다.
+
+- `jmeter_draft/spike_test_1000users.jmx`: 1,000명 Spike Traffic 검증용 JMeter 초안
+- `jmeter_draft/auth_tokens.csv`: 동적 인증 헤더 적용을 위한 토큰 CSV
 
 ## 주요 파일 구조
 
