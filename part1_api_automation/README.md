@@ -88,6 +88,8 @@ pytest-html 리포트에는 테스트 설명과 실패 시 API 요청/응답 정
 
 민감한 헤더, 토큰, 비밀번호, 주요 ID 값은 리포트 생성 단계에서 마스킹합니다.
 
+pytest-html 리포트 구성, request/response 첨부 기준, 민감 정보 마스킹 기준은 [`docs/pytest-html-reporting.md`](../docs/pytest-html-reporting.md)를 참고합니다.
+
 ## 테스트 범위
 
 | 구분 | 주요 테스트 |

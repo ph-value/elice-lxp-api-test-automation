@@ -114,6 +114,8 @@ HTML 리포트와 JUnit 리포트를 함께 생성하려면 다음 명령을 사
 pytest part1_api_automation/tests --html=part1_api_automation/reports/report.html --self-contained-html --junitxml=part1_api_automation/reports/junit.xml
 ```
 
+pytest-html 리포트 구성, request/response 첨부 기준, 민감 정보 마스킹 기준은 [`docs/pytest-html-reporting.md`](./docs/pytest-html-reporting.md)를 참고하세요.
+
 상세 내용은 [`part1_api_automation/README.md`](./part1_api_automation/README.md)를 참고하세요.
 
 ## How to Run (Part 2 - Load Analysis)
