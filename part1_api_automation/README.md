@@ -5,12 +5,13 @@
 ## 사전 준비
 
 - Python 3.11 이상을 권장합니다.
-- 명령어는 `part1_api_automation` 디렉터리에서 실행합니다.
+- 명령어는 저장소 루트 디렉터리에서 실행합니다.
 - 테스트 대상 URL, 계정 정보, 클래스 ID는 환경변수로 주입합니다.
 - 민감 정보가 포함된 `.env`, 계정, 토큰, 비밀번호는 Git에 커밋하지 않습니다.
 
 ## 의존성 설치
 
+의존성 설치는 저장소 루트에서 생성한 가상환경을 활성화한 상태를 기준으로 안내합니다.
 가상환경을 생성하고 `part1_api_automation/requirements.txt`를 설치합니다.
 
 Windows PowerShell:
@@ -18,9 +19,8 @@ Windows PowerShell:
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
-cd part1_api_automation
 python -m pip install --upgrade pip
-python -m pip install -r requirements.txt
+python -m pip install -r part1_api_automation/requirements.txt
 ```
 
 macOS:
@@ -28,9 +28,8 @@ macOS:
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
-cd part1_api_automation
 python3 -m pip install --upgrade pip
-python3 -m pip install -r requirements.txt
+python3 -m pip install -r part1_api_automation/requirements.txt
 ```
 
 ## 환경변수 설정
@@ -44,6 +43,7 @@ BASE_URL_COURSE=https://...
 BASE_URL_DASHBOARD=https://...
 CLASSROOM_ID=...
 EDUCATOR_CLASSROOM_ID=...
+OTHER_STUDENT_ID=...
 LOGIN_EMAIL=...
 LOGIN_PASSWORD=...
 API_TIMEOUT=15
@@ -56,19 +56,19 @@ API_MAX_CONCURRENT_REQUESTS=1
 전체 테스트를 실행합니다.
 
 ```powershell
-pytest
+pytest part1_api_automation/tests
 ```
 
 특정 테스트 파일만 실행할 수 있습니다.
 
 ```powershell
-pytest tests/test_student_class_home.py
+pytest part1_api_automation/tests/test_student_class_home.py
 ```
 
 특정 테스트 클래스나 함수만 실행할 수 있습니다.
 
 ```powershell
-pytest tests/test_educator_class_home.py::TestEducatorClassHomeCoursePermission
+pytest part1_api_automation/tests/test_educator_class_home.py::TestEducatorClassHomeCoursePermission
 ```
 
 ## 리포트 생성
@@ -76,13 +76,13 @@ pytest tests/test_educator_class_home.py::TestEducatorClassHomeCoursePermission
 HTML 리포트와 JUnit 리포트를 함께 생성합니다.
 
 ```powershell
-pytest --html=part1_api_automation/reports/report.html --self-contained-html --junitxml=reports/junit.xml
+pytest part1_api_automation/tests --html=part1_api_automation/reports/report.html --self-contained-html --junitxml=part1_api_automation/reports/junit.xml
 ```
 
 생성 결과:
 
-- `reports/report.html`
-- `reports/junit.xml`
+- `part1_api_automation/reports/report.html`
+- `part1_api_automation/reports/junit.xml`
 
 pytest-html 리포트에는 테스트 설명과 실패 시 API 요청/응답 정보가 첨부됩니다. 
 
@@ -97,20 +97,26 @@ pytest-html 리포트에는 테스트 설명과 실패 시 API 요청/응답 정
 | 공통 API | 게시글, 클래스 홈 대시보드, 수업 일정 목록·날짜별 조회 |
 | 권한 검증 | 무권한 클래스 접근, 학습자/교육자 권한 차이, 타인 게시글 수정 제한 |
 
+## 이슈 리포트
+
+자동화 테스트 중 확인된 권한 정책 관련 이슈는 GitLab 이슈 리포트에서 상세 재현 절차, 기대 결과, 실제 결과를 확인할 수 있습니다. 관련 내용은 [이슈 리포트 목록](https://kdt-gitlab.elice.io/qa_track/class_04/qa-project2/team_2/elice-lxp-api-test-automation/-/issues)을 참고합니다.
+
 ## 운영 서비스 보호 기준
 
-- 병렬 실행을 사용하지 않고 pytest 기본 순차 실행을 기준으로 합니다.
-- `ApiClient`에서 `API_MAX_CONCURRENT_REQUESTS` 기준의 동시 활성 요청 수 상한을 강제합니다. 기본값은 1이며, 향후 스레드 기반 병렬 API 호출이 추가되더라도 단일 Python 프로세스 안에서 요청이 여러 개 쌓이지 않도록 보호합니다.
-- `ApiClient`에서 `API_MIN_REQUEST_INTERVAL` 기준의 요청 간 최소 간격을 강제해 순간 호출량을 제한합니다. 기본값은 0.5초입니다.
-- Part 1 API 자동화는 부하 테스트나 장애 회복성 검증이 아니라 Production 환경 대상 기능 검증을 목적으로 합니다.
-- API 클라이언트는 no-retry 정책을 따릅니다. `5xx` 응답을 자동 재호출하지 않고 그대로 노출해, 서버 불안정 상황에서 반복 호출이 발생하지 않도록 했습니다.
-- 테스트 중 `500 Internal Server Error` 또는 실제 서비스 접속 지연이 확인되면 실행을 즉시 중단하고 보고합니다.
-- 모든 요청에는 `API_TIMEOUT`을 적용해 지연 응답 상황에서 테스트가 무기한 대기하지 않도록 했습니다.
-- 전체 API 테스트는 `part1_api_automation/**/*`에 변경 사항이 있고 dev 브랜치를 대상으로 하는 Merge Request가 생성된 경우에만 GitLab CI에서 실행되도록 제한합니다.
-- 이 저장소는 Part 1 API 자동화와 Part 2 부하 테스트 결과 분석으로 구성되어 있으며, Part 2는 성능 테스트 결과를 분석하는 영역이므로 pytest 기반 API 자동화 실행 대상과 연관이 없습니다.
-- 테스트 코드 개발 중에는 변경 중인 테스트 파일 또는 관련 테스트 함수만 부분 실행합니다.
-- 쓰기, 수정, 삭제 요청은 테스트 데이터에 한해 실행합니다.
-- 운영 환경을 대상으로 실행할 때는 승인된 계정과 클래스 ID만 사용합니다.
+운영 서비스 보호 기준은 저장소 루트 [`README.md`](../README.md)의 `Safety Design (운영 서비스 보호 설계)` 섹션에서 통합 관리합니다. Part 1 API 자동화는 해당 기준에 따라 병렬 실행 제한, 요청 간 최소 간격, no-retry 정책, 테스트 데이터 사용 원칙을 적용합니다.
+
+## 주요 파일 구조
+
+| 경로 | 설명 |
+|---|---|
+| `part1_api_automation/README.md` | Part 1 API 자동화 테스트 실행 가이드 |
+| `part1_api_automation/requirements.txt` | Part 1 테스트 실행에 필요한 Python 의존성 목록 |
+| `part1_api_automation/pytest.ini` | pytest 테스트 수집 규칙과 기본 옵션 |
+| `part1_api_automation/conftest.py` | 환경변수 로드, 인증 세션 생성, 공통 fixture, pytest-html 리포트 설정 |
+| `part1_api_automation/constants.py` | 테스트에서 공유하는 상수 값 |
+| `part1_api_automation/tests/` | 학생, 교육자, 공통 권한별 API 자동화 테스트 케이스 |
+| `part1_api_automation/utils/` | API 요청 공통 클라이언트와 기능별 API 호출 헬퍼 |
+| `part1_api_automation/reports/` | HTML, JUnit 테스트 리포트 산출물 생성 위치 |
 
 ## 참고
 
