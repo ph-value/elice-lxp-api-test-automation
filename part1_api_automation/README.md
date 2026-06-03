@@ -25,6 +25,7 @@
 ## 의존성 설치
 
 의존성 설치는 저장소 루트에서 생성한 가상환경을 활성화한 상태를 기준으로 안내합니다.
+
 가상환경을 생성하고 `part1_api_automation/requirements.txt`를 설치합니다.
 
 Windows PowerShell:
