@@ -26,14 +26,13 @@ Part 2는 다음 분석 흐름으로 구성됩니다.
 
 ## 의존성 설치
 
-의존성 설치는 저장소 루트에서 생성한 가상환경을 활성화한 상태를 기준으로 안내합니다.
-가상환경을 생성하고 `part2_load_analysis/requirements.txt`를 설치합니다.
+Part 2 실행 스크립트는 현재 터미널에서 사용 중인 Python 환경에 `part2_load_analysis/requirements.txt` 의존성을 설치합니다.
+
+격리된 실행 환경이 필요한 경우에는 사용자가 별도로 가상환경을 생성하고 활성화한 뒤 동일한 명령을 실행합니다.
 
 Windows PowerShell:
 
 ```powershell
-python -m venv .venv
-.\.venv\Scripts\Activate.ps1
 python -m pip install --upgrade pip
 python -m pip install -r part2_load_analysis/requirements.txt
 ```
@@ -41,10 +40,8 @@ python -m pip install -r part2_load_analysis/requirements.txt
 macOS:
 
 ```bash
-python3 -m venv .venv
-source .venv/bin/activate
-python3 -m pip install --upgrade pip
-python3 -m pip install -r part2_load_analysis/requirements.txt
+python -m pip install --upgrade pip
+python -m pip install -r part2_load_analysis/requirements.txt
 ```
 
 ## 빠른 실행
