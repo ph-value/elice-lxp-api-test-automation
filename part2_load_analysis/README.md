@@ -63,6 +63,25 @@ chmod +x part2_load_analysis/run_part2.sh
 
 실행 스크립트는 Part 2 전용 의존성을 설치한 뒤 데이터 병합, TPS 분석, 응답 시간 분석, 안정성 분석, 교차 검증 및 P95 임계점 분석을 순서대로 실행합니다.
 
+## 데이터 전처리
+
+Part 2는 QA 2팀과 QA 3팀의 부하 테스트 결과를 공통 분석 형식으로 정리합니다.
+
+전처리 대상 부하 구간은 10명, 30명, 50명, 70명, 100명입니다.
+
+입력 데이터와 처리 기준은 다음과 같습니다.
+
+- `data/team2_results/`: CSV 요약 데이터와 XML Raw 데이터를 로드하고 API label, Error Rate, 팀 구분 컬럼을 정리합니다.
+- `data/team3_results/`: CSV 요약 데이터와 XLSX Raw 데이터를 로드하고 팀2 데이터와 비교 가능한 label과 수치 컬럼으로 정규화합니다.
+- 주요 산출물: `output/merged_summary.csv`, `output/merged_raw.csv`
+
+관련 파일 역할은 다음과 같습니다.
+
+- `src/paths.py`: 입력 데이터, 출력 디렉터리 경로를 관리합니다.
+- `src/load_data.py`: 팀별 CSV, XML, XLSX 원본 데이터를 로드합니다.
+- `src/preprocess.py`: label 통일, Error Rate 숫자 변환, 팀 구분 컬럼 추가, 요약/Raw 데이터 병합을 수행합니다.
+- `main.py`: 전처리 파이프라인을 실행하고 병합 데이터를 `output/`에 저장합니다.
+
 ## 단계별 실행
 
 각 단계는 아래 실행 진입점과 분석 모듈을 기준으로 구성됩니다.
@@ -106,25 +125,6 @@ chmod +x part2_load_analysis/run_part2.sh
 - 팀별 성능 추세를 비교해 결과 일관성을 확인합니다.
 - P95 응답 시간 기반으로 Warning/Fail 기준 초과 가능 구간을 예측합니다.
 
-## 데이터 전처리
-
-Part 2는 QA 2팀과 QA 3팀의 부하 테스트 결과를 공통 분석 형식으로 정리합니다.
-
-| 입력 | 처리 내용 | 주요 산출물 |
-|---|---|---|
-| `part2_load_analysis/data/team2_results/` | CSV 요약 데이터와 XML Raw 데이터를 로드하고 API label, Error Rate, 팀 구분 컬럼을 정리합니다. | `merged_summary.csv`, `merged_raw.csv` |
-| `part2_load_analysis/data/team3_results/` | CSV 요약 데이터와 XLSX Raw 데이터를 로드하고 팀2 데이터와 비교 가능한 label과 수치 컬럼으로 정규화합니다. | `merged_summary.csv`, `merged_raw.csv` |
-
-전처리 대상 부하 구간은 10명, 30명, 50명, 70명, 100명입니다.
-
-관련 파일 역할은 다음과 같습니다.
-
-| 파일 | 역할 |
-|---|---|
-| `part2_load_analysis/src/paths.py` | 입력 데이터, 출력 디렉터리 경로를 관리합니다. |
-| `part2_load_analysis/src/load_data.py` | 팀별 CSV, XML, XLSX 원본 데이터를 로드합니다. |
-| `part2_load_analysis/src/preprocess.py` | label 통일, Error Rate 숫자 변환, 팀 구분 컬럼 추가, 요약/Raw 데이터 병합을 수행합니다. |
-| `part2_load_analysis/main.py` | 전처리 파이프라인을 실행하고 병합 데이터를 `output/`에 저장합니다. |
 
 ## 산출물
 
