@@ -177,6 +177,5 @@ Part 2는 QA 2팀과 QA 3팀의 부하 테스트 결과를 공통 분석 형식�
 
 ## 참고
 
-- `part2_load_analysis` 내부 모듈은 패키지 import를 사용하므로 저장소 루트에서 `python -m ...` 형식으로 실행하는 것을 권장합니다.
-- `part2_load_analysis` 폴더 안으로 이동해 `python main.py`로 실행하는 방식은 권장하지 않습니다.
-- `part2_load_analysis/output/`은 분석 스크립트로 다시 생성할 수 있는 산출물 위치입니다.
+- `part2_load_analysis` 내부 모듈은 패키지 import를 사용하므로 저장소 루트에서 `python -m ...` 형식으로 실행합니다.
+- `part2_load_analysis/output/`은 분석 스크립트로 다시 생성할 수 있는 산출물 위치이며, `.gitignore`에 포함되어 Git 추적 대상에서 제외합니다.
