@@ -49,7 +49,7 @@ CI 실행 전 `part1_api_automation/reports` 디렉터리를 생성하고, 실�
 - 실패한 테스트의 assertion message
 - 실패 지점의 traceback
 - 테스트 실행 시간
-- 테스트 메서드 docstring 기반 설명
+- 테스트 메서드 docstring 기반 설명(docstring이 있는 경우)
 - 실패한 API 테스트의 request/response 상세 정보
 
 ## API 테스트 리포트에 포함되는 정보
@@ -115,7 +115,7 @@ request/response 정보는 링크 파일이 아니라 테스트 상세 화면의
 
 ## 실행 환경 메타데이터
 
-리포트에는 테스트 실행 결과를 식별하기 위한 최소 메타데이터를 포함합니다.
+리포트 메타데이터에는 pytest-html/pytest-metadata 기본 항목이 포함될 수 있으며, 프로젝트 식별을 위해 다음 항목을 추가합니다.
 
 메타데이터 항목은 다음과 같습니다.
 
