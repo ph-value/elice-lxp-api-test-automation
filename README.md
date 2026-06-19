@@ -49,8 +49,8 @@ Elice LXP 주요 API의 기능·권한 검증을 자동화하고, 제공된 성�
 
 프로젝트는 다음 두 영역으로 구성됩니다.
 
-- `part1_api_automation`: Python, pytest, requests 기반으로 Elice LXP의 학습자·교육자·공통 주요 API를 권한별, 시나리오별로 검증하는 API QA 자동화 영역입니다. 테스트 설계, 실행 구조, 리포트, 운영 서비스 보호 정책은 "Elice LXP API QA 자동화 기획 및 결과 보고서"에 정리했습니다.
-- `part2_load_analysis`: 제공된 부하 테스트 결과 데이터를 기반으로 응답 시간, 처리량, 오류율, 안정성 등 성능 지표를 분석하고, 분석 결과를 바탕으로 1,000명 규모의 Spike Traffic 대비 JMeter 시나리오 개선안을 정리하는 영역입니다. 상세 내용은 "성능 테스트 데이터 분석 및 Spike Traffic 시나리오 개선 보고서"에 정리했습니다.
+- `part1_api_automation`: Python, pytest, requests 기반으로 Elice LXP의 학습자·교육자·공통 주요 API를 권한별, 시나리오별로 검증하는 API QA 자동화 영역입니다. 테스트 설계, 실행 구조, 리포트, 운영 서비스 보호 정책은 ["Elice LXP API QA 자동화 기획 및 결과 보고서"](./docs/Part1%20Elice%20LXP%20API%20자동화%20기획%20및%20결과%20보고서.pdf)에 정리했습니다.
+- `part2_load_analysis`: 제공된 부하 테스트 결과 데이터를 기반으로 응답 시간, 처리량, 오류율, 안정성 등 성능 지표를 분석하고, 분석 결과를 바탕으로 1,000명 규모의 Spike Traffic 대비 JMeter 시나리오 개선안을 정리하는 영역입니다. 상세 내용은 ["성능 테스트 데이터 분석 및 Spike Traffic 시나리오 개선 보고서"](./docs/Part%202%20성능%20테스트%20데이터%20분석%20및%20Spike%20Traffic%20시나리오%20개선%20보고서.pdf)에 정리했습니다.
 
 ## 실행 전 설정
 
@@ -117,6 +117,15 @@ pytest part1_api_automation/tests --html=part1_api_automation/reports/report.htm
 pytest-html 리포트 구성, request/response 첨부 기준, 민감 정보 마스킹 기준은 [`docs/pytest-html-reporting.md`](./docs/pytest-html-reporting.md)를 참고하세요.
 
 상세 내용은 [`part1_api_automation/README.md`](./part1_api_automation/README.md)를 참고하세요.
+
+## 최종 발표 제출 자료
+
+QA 교육 과정 최종 프로젝트 발표 시 제출한 API 자동화 테스트 결과 리포트입니다.  
+pytest-html로 생성된 HTML 리포트이며, 테스트 케이스별 실행 결과와 주요 요청/응답 정보를 확인할 수 있습니다.
+
+- API 자동화 테스트 리포트: [`report.html`](./docs/report.html)
+
+> GitHub 화면에서는 HTML 리포트가 직접 렌더링되지 않을 수 있으므로, 파일을 다운로드한 후 브라우저에서 열어 확인해주세요.
 
 ## How to Run (Part 2 - Load Analysis)
 
